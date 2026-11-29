@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovaLoop: Who Really Runs the Company?</title>
+<style>
+/* NovaLoop v4: everyday corporate learning game played on phones in a lecture theatre.
+   Light canvas, white surfaces, navy ink, corporate blue; four indicator colours; coral for adverse changes. */
+:root{color-scheme:light;--ink:#14233E;--brand:#2457D6;--amber:#B45309;--teal:#0F766E;--violet:#7546B5;--coral:#D14343;--canvas:#F5F7FC;--surface:#fff;--border:#DCE3EF;--muted:#526582;--soft:#EEF2FB}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--canvas);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;letter-spacing:-.01em;margin:0 0 10px}
+h1{font-size:27px}h2{font-size:23px}h3{font-size:18px}
+p{margin:0 0 12px}
+a{color:var(--brand)}
+button{font:inherit}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px 40px}
+header.hdr{background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}
+.hdr .in{max-width:680px;margin:0 auto;padding:10px 16px 6px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
+.brand{font-weight:800;font-size:18px}
+.meta{font-size:14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:2px 10px;font-size:13px;font-weight:600;background:rgba(255,255,255,.14);color:#fff}
+.pill.gold{background:#FFF4D6;color:#7A4B00}
+.prog,.dl{display:flex;gap:4px;flex-wrap:wrap;max-width:680px;margin:0 auto;padding:0 16px 7px}
+.prog span{font-size:12px;padding:1px 7px;border-radius:6px;background:rgba(255,255,255,.1);color:#C9D3E8}
+.prog span.done{background:#2E8B57;color:#fff}.prog span.cur{background:#fff;color:var(--ink);font-weight:700}.prog span.skip{text-decoration:line-through}
+.dl b{font-size:12px;color:#C9D3E8;font-weight:600;margin-right:2px;align-self:center}
+.dl span{font-size:12px;padding:1px 7px;border-radius:6px;font-weight:600}
+.st-P{background:rgba(255,255,255,.14);color:#DDE4F2}.st-S{background:#0F766E;color:#fff}.st-R{background:#D14343;color:#fff}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;margin-top:16px}
+.hero{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block;background:var(--soft)}
+.cap{font-size:13px;color:var(--muted);margin:4px 0 0}
+.steps{font-size:14px;color:var(--muted);font-weight:600;margin:12px 0 4px}
+.role{display:inline-block;font-size:14px;font-weight:700;padding:3px 10px;border-radius:8px;background:var(--soft);color:var(--brand);margin-bottom:10px}
+.cond{border-left:4px solid var(--brand);padding:8px 12px;background:#F2F6FF;font-size:15px}
+.cond b.h{display:block;font-size:13px;color:var(--brand);text-transform:uppercase;letter-spacing:.04em}
+.thread{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px}
+.bub{max-width:90%;padding:8px 12px;border-radius:16px;background:#EEF1F7;font-size:16px;line-height:1.45;display:flex;gap:9px;align-items:flex-start}
+.bub small{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:1px}
+.bub.me{align-self:flex-end;background:#DCE7FF;border-bottom-right-radius:4px}
+.bub.them{align-self:flex-start;border-bottom-left-radius:4px}
+.av{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;object-fit:cover;object-position:center 18%}
+.mem{display:flex;gap:10px;align-items:center;background:#FFF8EC;border:1px solid #F2D7A6;border-radius:12px;padding:8px 12px;font-size:15px}
+.mem img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:center 18%;flex:none}
+.ask{font-weight:700;font-size:17px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border-radius:12px;border:0;background:var(--brand);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.sec{background:var(--surface);color:var(--ink);border:1.5px solid var(--border)}
+.btn.full{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.opt{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;width:100%;text-align:left;padding:12px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer;margin-top:10px;transition:border-color .2s,background-color .2s,box-shadow .2s}
+.opt .k{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:800;color:var(--brand)}
+.opt:hover:not(:disabled){border-color:#9DB3E8}
+.opt[aria-pressed=true]{border-color:var(--brand);background:#F2F6FF;box-shadow:0 0 0 3px rgba(36,87,214,.18)}
+.opt[aria-pressed=true] .k{background:var(--brand);color:#fff}
+.opt:disabled{opacity:.55;cursor:not-allowed;background:#F7F8FB}
+.opt .why{display:block;font-size:14px;color:var(--coral);font-weight:600;margin-top:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--border);background:var(--surface);cursor:pointer;margin:6px 6px 0 0;text-align:left;color:var(--ink);transition:border-color .2s,background-color .2s,box-shadow .2s}
+.chip[aria-pressed=true]{border-color:var(--brand);background:#F2F6FF;font-weight:600;box-shadow:0 0 0 3px rgba(36,87,214,.15)}
+.chip:disabled{opacity:.5;cursor:not-allowed}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs .chip{margin:0}
+.tabs .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hint{font-size:14px;color:var(--muted)}
+.warn{font-size:14px;color:var(--coral);font-weight:600}
+.box{background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:12px}
+.box.w{background:#fff;border:1px solid var(--border)}
+.cq{border:2px solid #C9D6F2;background:#F7F9FF;border-radius:12px;padding:12px 14px;margin-top:12px}
+.cq .lab{font-size:13px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.04em}
+.confirm{border:2px solid var(--brand);border-radius:12px;padding:12px;margin-top:12px;background:#F2F6FF}
+.dash{margin-top:16px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.dash summary{cursor:pointer;padding:12px 14px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dash summary::-webkit-details-marker{display:none}
+.dash .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 14px 14px}
+.ind{border-radius:10px;padding:8px 10px;background:var(--soft);font-size:14px}
+.ind b{display:block;font-size:16px}
+.ind .bar{display:flex;gap:3px;margin-top:5px}.ind .bar i{flex:1;height:6px;border-radius:3px;background:#D5DDEC}
+/* decision-impact bars */
+.ib{padding:10px 0;border-top:1px solid var(--border)}
+.ib:first-of-type{border-top:0}
+.ib .lab{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:15px}
+.ib .lab span{font-weight:700}
+.seg{display:flex;gap:4px;margin-top:6px}
+.seg i{flex:1;height:16px;border-radius:5px;background:#E3E8F2;transform-origin:left center}
+.seg i.f{background:var(--c)}
+.seg i.lost{background:#fff;outline:2px dashed var(--coral);outline-offset:-2px}
+.seg i.prev{box-shadow:inset 0 0 0 2px var(--ink)}
+.ib.nc{opacity:.6}
+.ib .why2{font-size:14px;color:var(--muted);margin-top:4px}
+.up{color:#0F766E;font-weight:800}.dn{color:var(--coral);font-weight:800}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;margin-top:5px}
+.tag.r{background:#E3F4F0;color:#0B5A53}.tag.s{background:#F1ECFA;color:#5B3696}
+.sim{font-size:13px;font-weight:700;color:var(--muted)}
+.msg{font-size:17px;border-left:4px solid var(--ink);padding:6px 12px;margin:10px 0}
+.react{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;margin:8px 0}
+.react img{width:110px;aspect-ratio:1;object-fit:cover;object-position:center 20%;border-radius:14px}
+.okq{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:10px 12px;margin:6px 0 10px}
+.okq.y{background:#E6F5EE;border:1.5px solid #8CCFB0}.okq.n{background:#FFF1F0;border:1.5px solid #F3B3AE}
+.tick{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff}
+.okq.y .tick{background:#16A34A}.okq.n .tick{background:var(--coral)}
+.from{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;background:#FFF4D6;color:#7A4B00}
+.meanwhile{border:2px dashed #9DB3E8;border-radius:12px;padding:10px 12px;margin-top:12px;background:#FAFCFF}
+.marta{border-left:4px solid var(--teal);background:#F0FAF7;padding:10px 12px;margin-top:12px;border-radius:0 10px 10px 0}
+.deal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+.deal div{border-radius:10px;padding:7px 9px;font-size:14px;background:var(--soft)}
+.deal div b{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.deal .S{background:#E6F5EE}.deal .R{background:#FFF1F0}
+.deal em{font-style:normal;font-weight:700}
+.deal .S em{color:#0B5A53}.deal .R em{color:#B42318}
+.deal .chg{outline:2px solid var(--ink);outline-offset:-2px}
+.concept{display:flex;gap:12px;align-items:center;border-radius:14px;padding:12px;margin-top:14px;background:#FFF4D6;border:1.5px solid #F0C96A}
+.concept .medal{flex:none;width:44px;height:44px;border-radius:50%;background:#F5B700;color:#3B2600;display:grid;place-items:center;font-weight:800;font-size:20px}
+details.why{margin-top:14px;border:1.5px solid #B9C8E6;border-radius:12px;background:#FAFCFF}
+details.why>summary{cursor:pointer;padding:12px 14px;font-weight:700;color:var(--brand)}
+.ev{padding:0 14px 14px}
+.ev h3{font-size:17px}
+.ev dl{margin:0}.ev dt{font-weight:700;font-size:14px;margin-top:8px;color:var(--muted)}.ev dd{margin:2px 0 0}
+.ev .ref{font-size:13px;color:var(--muted);margin-top:10px;overflow-wrap:anywhere}
+.hands{background:var(--ink);color:#fff;border-radius:14px;padding:16px;margin-top:16px}
+.hands h3{color:#fff;font-size:22px}
+.hands ul{margin:0;padding-left:20px}
+.hands li{margin:8px 0}
+.teaser{font-size:16px;font-weight:600;background:#FFF4D6;border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.code{display:flex;gap:8px;margin-top:10px}
+.code input{flex:1;font-size:18px;min-height:48px;padding:8px 12px;border-radius:12px;border:2px solid var(--border);text-transform:uppercase;letter-spacing:.06em;color:var(--ink);background:#fff}
+.fig{position:relative;margin-top:10px}
+.fig svg{display:block;width:100%;height:auto}
+.hrow{display:grid;grid-template-columns:96px minmax(0,1fr) 64px;gap:8px;align-items:center;margin:7px 0;font-size:14px}
+.hrow .tr{position:relative;height:22px;background:#E9EEF7;border-radius:6px}
+.hrow .tr i{position:absolute;top:0;bottom:0;border-radius:6px;transform-origin:left center}
+.hrow .v{text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mark{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--ink)}
+.flag{font-size:13px;font-weight:700;color:var(--coral);margin:-4px 0 4px 104px}
+.rng{position:absolute;top:10px;height:2px;background:var(--ink)}
+.rng:before,.rng:after{content:"";position:absolute;top:-5px;width:2px;height:12px;background:var(--ink)}
+.rng:before{left:0}.rng:after{right:0}
+.day{position:relative;height:30px;background:#E9EEF7;border-radius:6px}
+.day i{position:absolute;top:0;bottom:0;border-radius:6px;color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;transform-origin:left center}
+.day i.ov{background:repeating-linear-gradient(45deg,#16A34A 0 6px,#22C55E 6px 12px);top:22px;bottom:-8px;border-radius:3px}
+.now{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--coral)}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-left:104px;margin-right:72px}
+.agents{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
+.agent{border-radius:10px;background:var(--soft);padding:8px 2px;text-align:center;font-size:13px}
+.agent svg{width:30px;height:30px;display:block;margin:0 auto 4px}
+.grp{margin-top:12px}
+.grp>b{display:block;margin-bottom:2px}
+.res{font-weight:700}
+.res.ok{color:#15803D}.res.no{color:var(--coral)}
+.mx{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.mx th,.mx td{border-top:1px solid var(--border);padding:7px 5px;text-align:left;vertical-align:top}
+.mx th.on,.mx td.on{background:#E8EFFE}
+.mx td.fix{font-weight:700}
+.mx select{font-size:16px;min-height:44px;border-radius:10px;border:1.5px solid var(--border);padding:4px 6px;background:#fff;color:var(--ink);max-width:100%}
+.sent{font-size:17px;line-height:2.4;margin-top:12px}
+.sent select{display:inline-block;width:auto;max-width:100%;font-size:16px;min-height:38px;border-radius:8px;border:1.5px solid #9DB3E8;padding:2px 6px;margin:0 2px;background:#F7F9FF;color:var(--ink);vertical-align:baseline}
+.readback{background:#14233E;color:#fff;border-radius:12px;padding:12px 14px;margin-top:10px;font-size:16px}
+.readback .sim{color:#C9D3E8}
+textarea{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--border);border-radius:10px;padding:8px;min-height:64px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.slot{border:2px dashed #B9C8E6;border-radius:12px;padding:10px;min-height:64px;font-size:15px}
+.slot.f{border-style:solid;border-color:var(--brand);background:#F2F6FF;font-weight:600}
+.slot small{display:block;font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.report{border:2px solid var(--ink);border-radius:18px;overflow:hidden;background:#fff;margin-top:16px}
+.report .top{background:var(--ink);color:#fff;padding:14px 16px}
+.report .top h2{color:#fff;margin:0}
+.report .body{padding:14px 16px}
+.report .body p{font-size:15px;margin-bottom:8px}.report h3{font-size:16px;margin:12px 0 4px}
+.verdict{border-radius:14px;padding:14px;margin-top:4px}
+.verdict.S{background:#E6F5EE;border:2px solid #8CCFB0}.verdict.P{background:#FFF8EC;border:2px solid #F2D7A6}.verdict.R{background:#FFF1F0;border:2px solid #F3B3AE}
+.verdict h3{margin-top:0}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.dots span{font-size:13px;border:1.5px solid var(--border);border-radius:8px;padding:3px 7px;background:var(--soft)}
+.journey{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.cg{border-radius:12px;padding:10px;background:#FFF4D6;border:1.5px solid #F0C96A;font-size:14px}
+.cg b{display:block;font-size:15px}
+.cg.no{background:var(--soft);border-color:var(--border);color:var(--muted)}
+.offs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.offs .opt{grid-template-columns:1fr;margin-top:0}
+@media(max-width:600px){.journey,.cgrid{grid-template-columns:minmax(0,1fr)}.hrow{grid-template-columns:70px minmax(0,1fr) 50px}.ticks{margin-left:78px;margin-right:58px}.flag{margin-left:78px}.agents{grid-template-columns:repeat(3,minmax(0,1fr))}.react{grid-template-columns:90px 1fr}.react img{width:90px}.mx{font-size:13px}}
+@media(max-width:380px){.offs,.slots,.deal{grid-template-columns:1fr}}
+.foot{font-size:13px;color:var(--muted);text-align:center;margin-top:28px}
+.foot button{background:none;border:0;color:var(--brand);text-decoration:underline;cursor:pointer;font-size:13px;min-height:44px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:no-preference){
+ .anim .card,.anim .report,.anim .hands{animation:pop .35s ease both}
+ @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+ .opt[aria-pressed=true],.chip[aria-pressed=true]{animation:sel .5s ease-out}
+ @keyframes sel{0%{box-shadow:0 0 0 0 rgba(36,87,214,.55);transform:scale(.985)}55%{box-shadow:0 0 0 10px rgba(36,87,214,0);transform:scale(1.012)}100%{box-shadow:0 0 0 3px rgba(36,87,214,.18);transform:scale(1)}}
+ .grow{animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+ @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ .anim .ib{animation:rise .45s ease both;animation-delay:calc(var(--i) * .35s + .2s)}
+ .anim .seg i.new{animation:grow .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * .35s + .45s)}
+ @keyframes rise{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+ .anim .concept{animation:badge .6s cubic-bezier(.2,1.4,.4,1) both;animation-delay:1.6s}
+ @keyframes badge{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+ .okq{animation:badge .5s cubic-bezier(.2,1.4,.4,1) both}
+ .bub{animation:pop .35s ease both;animation-delay:calc(var(--i) * .35s)}
+}
+</style>
+</head>
+<body>
+<header class="hdr" id="hdr"></header>
+<main class="wrap" id="app" aria-live="polite"></main>
+<script>
+{
+/* ---------- configuration ---------- */
+const CFG={lecturer:'Dr Ming-yao Jen',email:'ming-yao.jen2@brunel.ac.uk'};
+const KEY='novaloop:v4:current';
+const IND=['P','T','A','E'];
+const NAME={P:'Business performance',T:'HQ–office trust',A:'Decision agility',E:'Employee experience'};
+const LV={P:['Under pressure','Stable','Improving'],T:['Strained','Developing','Strong'],A:['Slow','Responsive','Fast'],E:['Concerned','Settled','Engaged']};
+const COL={P:'#0F766E',T:'#2457D6',A:'#B45309',E:'#7546B5'};
+const ORDER=['r1','r2','r3','r4','r5','r6','r7','ceo'];
+const CODES={r1:'MARKET',r2:'CLOCK',r3:'TRUST',r4:'FAIR',r5:'PEOPLE',r6:'EVIDENCE',r7:'VOICE',ceo:'DESIGN'};
+const SHORT={r1:'R1',r2:'R2',r3:'R3',r4:'R4',r5:'R5',r6:'R6',r7:'R7',ceo:'CEO'};
+const NUM={r1:'Round 1',r2:'Round 2',r3:'Round 3',r4:'Round 4',r5:'Round 5',r6:'Round 6',r7:'Round 7',ceo:'the CEO challenge'};
+const TITLE={r1:'Round 1: Negotiate your mandate',r2:'Round 2: Incident room',r3:'Round 3: Tokyo is watching',r4:'Round 4: Is it fair?',r5:'Round 5: Build the team',r6:'Round 6: Build a case for autonomy',r7:'Round 7: Pitch for influence',ceo:'CEO challenge: Design the relationship'};
+const CONC={
+ r1:['Centralised vs decentralised','Where decisions are made: at HQ or in the subsidiary. When markets change fast, local decisions can be quicker.'],
+ r2:['Distance','How far apart HQ and a subsidiary are, in time zones as well as kilometres. More distance makes close HQ involvement costly.'],
+ r3:['Centralisation','HQ keeps the right to decide. Watching people (monitoring) is a different control tool.'],
+ r4:['Formalisation','Written rules, procedures and reviews that guide decisions, even when the decisions are made locally.'],
+ r5:['Normative integration','Shared values that guide people without orders. They work best when people can see themselves in them.'],
+ r6:['Cultural and situational factors','National trust and institutions shape how firms delegate on average. Averages say nothing about one office.'],
+ r7:['Subsidiary voice','A subsidiary can win HQ’s attention through initiative, not only through size.'],
+ ceo:['Balanced relationship','A different fit for each subsidiary, held together by shared values.']};
+/* offices: Tokyo is tz hours ahead (December). Trust: OWID/IVS, wave ending 2022. Rule of law: World Bank WGI 2025 score and 90% range. */
+const OFF={
+ berlin:{n:'Berlin',c:'Germany',hit:false,eu:true,tz:8,ov:0,trust:41.6,rl:85.1,lo:80.9,hi:89.2},
+ paris:{n:'Paris',c:'France',hit:true,eu:true,tz:8,ov:0,trust:26.3,rl:74.6,lo:70.5,hi:78.8},
+ stockholm:{n:'Stockholm',c:'Sweden',hit:false,eu:true,tz:8,ov:0,trust:62.8,rl:87.3,lo:83.1,hi:91.4},
+ singapore:{n:'Singapore',c:'Singapore',hit:true,eu:false,tz:1,ov:7,trust:34.4,rl:83.2,lo:79.0,hi:87.3}};
+const JAPAN={c:'Japan',trust:33.7,rl:84.0,lo:79.7,hi:88.4};
+const WHO={S:['S','Sam (Customer Support Team Lead · your office)','#7546B5'],HS:['HS','Haruka Sato (Chief Operating Officer · Tokyo HQ)','#14233E'],M:['M','Marta (Operations Director · Bun & Run)','#0F766E'],J:['J','Jisoo (Partnerships Manager · Seoul office)','#B45309'],CEO:['CEO','The CEO (Chief Executive Officer · Tokyo HQ)','#526582'],A:['A','Alex (Country Manager · London office)','#2457D6']};
+const DL={svc:'Reliable service',train:'Trained support team',price:'Approved price offer',feat:'Group Order (bonus)'};
+const DLS={svc:'Service',train:'Training',price:'Price',feat:'Group Order'};
+const STT={P:'Pending',S:'Shown',R:'At risk'};
+const PKG={A:'Tokyo-led',B:'Broad local',C:'Bounded local'};
+
+/* ---------- research notes (verified 28–29 Nov 2026) ---------- */
+const EV={
+E1:{t:'Turbulence and decentralisation',studied:'Firms in ten OECD countries and US manufacturing plants, before and during the 2008–09 Great Recession.',found:'Firms that had already handed more decision power from headquarters to local managers did better than centralised firms in the sectors hit hardest by the crisis.',limit:'It did not test NovaLoop’s packages. In calmer sectors no clear advantage appeared, which does not prove the options are equal.',link:'When a market changes fast, local information and quick action are worth more.',refs:[['Aghion, P., Bloom, N., Lucking, B., Sadun, R. and Van Reenen, J. (2021) ‘Turbulence, firm decentralization, and growth in bad times’, American Economic Journal: Applied Economics, 13(1), pp. 133–169.','https://doi.org/10.1257/app.20180752']]},
+E2:{t:'Time zones and working together',studied:'Communication records of 12,038 employees in a large multinational, using daylight-saving clock changes as a natural experiment.',found:'Fewer shared working hours reduced live, real-time communication between offices. Employees shifted work outside normal hours to cope. Women, and staff in countries with stricter working-hour laws, did this less.',limit:'It did not study repairs, approvals or job satisfaction.',link:'With no shared hours, involving Tokyo means waiting or shifting someone’s working day. Someone always carries that cost.',refs:[['Chauvin, J., Choudhury, P. and Fang, T.P. (2024) ‘Working around the clock: temporal distance, intrafirm communication, and time shifting of the employee workday’, Organization Science, 35(5), pp. 1660–1681.','https://doi.org/10.1287/orsc.2023.17558']]},
+E3:{t:'Monitoring, privacy and autonomy',studied:'(1) A field experiment in one of the world’s largest mobile-phone factories, in China. (2) A meta-analysis of 94 samples (23,461 people) on electronic performance monitoring. (3) A meta-analysis of 259 studies on how jobs are designed.',found:'(1) Watched all the time, workers hid better ways of working; a zone of privacy raised productivity. (2) Electronic monitoring showed no general gain in performance and was linked to more stress; more invasive and real-time monitoring went with more negative attitudes. (3) Autonomy was one of the two strongest predictors of job satisfaction.',limit:'None of these tested LiveView, support teams or HQ–subsidiary decisions. Some of the monitoring findings rest on few studies.',link:'Monitoring and centralisation are different tools. In this round, Tokyo controlling how the team works is the centralisation; LiveView is monitoring.',refs:[['Bernstein, E.S. (2012) ‘The transparency paradox: a role for privacy in organizational learning and operational control’, Administrative Science Quarterly, 57(2), pp. 181–216.','https://doi.org/10.1177/0001839212453028'],['Ravid, D.M., White, J.C., Tomczak, D.L., Miles, A.F. and Behrend, T.S. (2023) ‘A meta-analysis of the effects of electronic performance monitoring on work outcomes’, Personnel Psychology, 76(1), pp. 5–40.','https://doi.org/10.1111/peps.12514'],['Humphrey, S.E., Nahrgang, J.D. and Morgeson, F.P. (2007) ‘Integrating motivational, social, and contextual work design features’, Journal of Applied Psychology, 92(5), pp. 1332–1356.','https://doi.org/10.1037/0021-9010.92.5.1332']]},
+E4:{t:'Fair process and fair pay',studied:'(1) Pay decisions for almost 9,000 employees in one large private company, before and after accountability and transparency procedures. (2) Subsidiary top managers in multinationals. (3) A meta-analysis of 54 samples on explanations.',found:'(1) Unexplained reward gaps for staff with the same scores shrank after the procedures. (2) Subsidiary managers who saw HQ’s decision process as fair, including getting explanations for final decisions, showed more commitment, trust and compliance. (3) Adequate explanations improved people’s fairness judgements and reactions.',limit:'None is a cross-country bonus trial. Fair process does not prove that identical pay everywhere is fair.',link:'Option B is formalised but still decentralised. Sam’s “I just want to know why” is one element of fair process: an explanation.',refs:[['Castilla, E.J. (2015) ‘Accounting for the gap: a firm study manipulating organizational accountability and transparency in pay decisions’, Organization Science, 26(2), pp. 311–333.','https://doi.org/10.1287/orsc.2014.0950'],['Kim, W.C. and Mauborgne, R.A. (1993) ‘Procedural justice, attitudes, and subsidiary top management compliance with multinationals’ corporate strategic decisions’, Academy of Management Journal, 36(3), pp. 502–526.','https://doi.org/10.5465/256590'],['Shaw, J.C., Wild, E. and Colquitt, J.A. (2003) ‘To justify or excuse? A meta-analytic review of the effects of explanations’, Journal of Applied Psychology, 88(3), pp. 444–458.','https://doi.org/10.1037/0021-9010.88.3.444']]},
+E5:{t:'Shared values people can own',studied:'(1) A field experiment with new staff at an Indian business-process outsourcing firm (Wipro). (2) Business units of one large multinational electronics company. (3) A meta-analysis of 89 samples covering 15,506 subsidiaries.',found:'(1) Induction focused on each newcomer’s own strengths led to more customer satisfaction and higher retention after six months than induction focused on pride in the company. (2) Social interaction and trust between units went with more resource exchange between them. (3) Socialisation helped knowledge flow across a multinational more strongly than centralisation or formalisation.',limit:'Our two-slot design and the Seoul buddy were not tested. Ties between units make trust more likely, not certain.',link:'Normative integration (shared values) works best when people can see themselves in those values and know colleagues elsewhere.',refs:[['Cable, D.M., Gino, F. and Staats, B.R. (2013) ‘Breaking them in or eliciting their best? Reframing socialization around newcomers’ authentic self-expression’, Administrative Science Quarterly, 58(1), pp. 1–36.','https://doi.org/10.1177/0001839213477098'],['Tsai, W. and Ghoshal, S. (1998) ‘Social capital and value creation: the role of intrafirm networks’, Academy of Management Journal, 41(4), pp. 464–476.','https://doi.org/10.5465/257085'],['Zeng, R., Grøgaard, B. and Steel, P. (2018) ‘Complements or substitutes? A meta-analysis of the role of integration mechanisms for knowledge transfer in the MNE network’, Journal of World Business, 53(4), pp. 415–432.','https://doi.org/10.1016/j.jwb.2018.02.001']]},
+E6:{t:'Trust, institutions and delegation',studied:'Almost 4,000 firms in 12 countries, including multinationals’ affiliates.',found:'Firms headquartered in high-trust regions are more likely to decentralise. Inside multinationals, more trust between the home and host countries goes with more decentralisation.',limit:'Country averages cannot tell you what one office may do, or how much Tokyo trusts your office. Reading an office’s behaviour from national averages is the ecological fallacy.',link:'Check the written decision rights first. Use country data to ask better questions, not to decide.',refs:[['Bloom, N., Sadun, R. and Van Reenen, J. (2012) ‘The organization of firms across countries’, Quarterly Journal of Economics, 127(4), pp. 1663–1705.','https://doi.org/10.1093/qje/qje029']]},
+E7:{t:'Weight versus voice',studied:'Survey and archival data on 283 foreign subsidiaries of multinationals.',found:'HQ attention depends partly on a subsidiary’s position in the company (its “weight”) and partly on its own initiative and profile-building (its “voice”). How well voice works depends on context, such as distance.',limit:'Attention is not approval, trust, power or a budget. Our pitch options are fictional applications.',link:'A small office can earn HQ’s attention through voice, not only through size.',refs:[['Bouquet, C. and Birkinshaw, J. (2008) ‘Weight versus voice: how foreign subsidiaries gain attention from corporate headquarters’, Academy of Management Journal, 51(3), pp. 577–601.','https://doi.org/10.5465/amj.2008.32626039']]},
+E8:{t:'Differentiated fit and shared values',studied:'618 headquarters–subsidiary relationships in 66 large European and North American multinationals.',found:'Subsidiaries in different situations fit different mixes of centralisation, formalisation and normative integration. Multinationals that fitted each relationship to its context performed better, and those that also built shared values performed best.',limit:'The design grid in this game is a teaching tool, not a tested formula.',link:'A balanced relationship does not mean the same setting everywhere. It means a deliberate fit for each subsidiary, held together by shared values.',refs:[['Ghoshal, S. and Nohria, N. (1989) ‘Internal differentiation within multinational corporations’, Strategic Management Journal, 10(4), pp. 323–337.','https://doi.org/10.1002/smj.4250100403'],['Nohria, N. and Ghoshal, S. (1994) ‘Differentiated fit and shared values: alternatives for managing headquarters-subsidiary relations’, Strategic Management Journal, 15(6), pp. 491–502.','https://doi.org/10.1002/smj.4250150606']]}};
+const nn=id=>id.slice(1);
+const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+
+/* ---------- state ---------- */
+let storeOK=true;
+function load(){try{const s=localStorage.getItem(KEY);if(!s)return null;const o=JSON.parse(s);if(o&&o.v===4&&typeof o.cur==='string')return o;}catch(e){storeOK=false}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storeOK=true}catch(e){storeOK=false}}
+function fresh(){return{v:4,office:null,cur:'welcome',step:0,next:'r1',ind:null,start:null,pkg:null,flags:{},deal:{svc:'P',train:'P',price:'P',feat:'P'},hist:[],played:{},skipped:{},lib:[],ceo:null,completed:false,free:false,draft:{},ui:{}}}
+let S=load()||fresh();
+if(!S.ui)S.ui={};
+const dr=st=>(S.draft[st]=S.draft[st]||{});
+const mv=(l,d)=>Math.max(0,Math.min(2,l+d));
+const $=id=>document.getElementById(id);
+const O=()=>OFF[S.office]||OFF.berlin;
+const city=()=>O().n;
+const hit=()=>O().hit;
+const eur=()=>O().tz===8;
+function setOffice(k){S.office=k;S.ind={P:OFF[k].hit?0:1,T:1,A:1,E:1};S.start={...S.ind}}
+const pkg=()=>S.pkg||'A';
+const canFail=()=>pkg()==='B'||pkg()==='C';
+const priceRight=()=>({A:'hq',B:'local',C:'bounded'}[pkg()]);
+function pkgName(){return S.pkg?`${S.pkg} · ${PKG[S.pkg]}`:'Tokyo-led (Round 1 not played)'}
+const concepts=()=>ORDER.filter(k=>S.played[k]);
+function thread(msgs){return '<div class="thread">'+msgs.map((m,i)=>{if(m[0]==='me')return `<div class="bub me" style="--i:${i}"><div><small>You (Country Manager · ${city()} office)</small>${m[1]}</div></div>`;const w=WHO[m[0]];const av=m[0]==='A'?`<img class="av" src="img/neutral.jpg" alt="">`:`<span class="av" style="background:${w[2]}" aria-hidden="true">${w[0]}</span>`;return `<div class="bub them" style="--i:${i}">${av}<div><small>${w[1]}</small>${m[1]}</div></div>`}).join('')+'</div>'}
+function memory(t){return `<p class="mem"><img src="img/neutral.jpg" alt=""><span><b>Alex remembers:</b> “${t}”</span></p>`}
+function src(href,label){return ` <a href="${href}" target="_blank" rel="noopener">${label}</a>`}
+
+/* ---------- small visuals ---------- */
+function orderChart(){
+ const h=hit(),v=h?[100,96,85,74,67]:[99,101,98,100,100];
+ const W=340,H=200,l=40,r=14,t=14,b=34,x=i=>l+i*(W-l-r)/4,y=val=>t+(H-t-b)*(1-val/110);
+ const pts=v.map((val,i)=>`${x(i)},${y(val)}`).join(' ');const c=h?'#B45309':'#2457D6';
+ let g='';[0,50,100].forEach(val=>{g+=`<line x1="${l}" x2="${W-r}" y1="${y(val)}" y2="${y(val)}" stroke="#DCE3EF"/><text x="${l-8}" y="${y(val)+5}" text-anchor="end" font-size="15" fill="#526582">${val}</text>`});
+ v.forEach((val,i)=>{g+=`<circle cx="${x(i)}" cy="${y(val)}" r="5" fill="${c}"/><text x="${x(i)}" y="${H-12}" text-anchor="middle" font-size="15" fill="#526582">W${i+1}</text>`});
+ return `<h3>${city()} orders, last five weeks</h3><div class="fig"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fictional order index for five weeks: ${v.join(', ')}">${g}<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="3"/></svg></div><p class="hint">Order index, week 1 = 100. Fictional NovaLoop data, part of the story.</p>`}
+function pkgTable(sel){
+ const rows=[['Promotions','Tokyo','You','You'],['Commission changes','Tokyo','You','You, up to 5% off; more goes to Tokyo'],['Routine fixes','Tokyo','You','You'],['Emergency failover (one restaurant to a backup)','Tokyo','You, under the runbook','You, under the runbook'],['Shared platform and security','Tokyo','Tokyo','Tokyo']];
+ const on=k=>sel===k?' class="on"':'';
+ return `<h3 style="margin-top:14px">Who approves what?</h3><table class="mx"><thead><tr><th>Decision</th><th${on('A')}>A · Tokyo-led</th><th${on('B')}>B · Broad local</th><th${on('C')}>C · Bounded local</th></tr></thead><tbody>`+rows.map((r,i)=>`<tr><td${i===4?' class="fix"':''}>${r[0]}</td><td${on('A')}>${r[1]}</td><td${on('B')}>${r[2]}</td><td${on('C')}>${r[3]}</td></tr>`).join('')+`</tbody></table><p class="hint">A <b>runbook</b> is a written, step-by-step guide for emergencies. The <b>shared platform</b> (the servers and app every office uses) and security always stay with Tokyo: one wrong change there affects every office.</p>`}
+function clockBars(){
+ const o=O(),pct=h=>h/24*100,ts=9-o.tz;/* Tokyo 9–17 in local time */
+ const tk=ts<0?ts+24:ts;const ovS=Math.max(9,tk),ovE=Math.min(17,tk+8),ov=Math.max(0,ovE-ovS);
+ const tokyoNow=(15.5+o.tz)%24,fmt=h=>String(Math.floor(h)).padStart(2,'0')+':'+(h%1?'30':'00');
+ return `<h3>One working day, on ${city()} time</h3>
+ <div class="hrow"><span>${city()}</span><div class="day"><i class="grow" style="left:${pct(9)}%;width:${pct(8)}%;background:#14233E">9–5</i><span class="now" style="left:${pct(15.5)}%"></span></div><span class="v">15:30</span></div>
+ <div class="hrow"><span>Tokyo</span><div class="day"><i class="grow" style="left:${pct(tk)}%;width:${pct(8)}%;background:#2457D6">9–5</i>${ov?`<i class="ov" style="left:${pct(ovS)}%;width:${pct(ov)}%" title="shared hours"></i>`:''}<span class="now" style="left:${pct(15.5)}%"></span></div><span class="v">${fmt(tokyoNow)}</span></div>
+ <div class="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+ <p class="hint">Both rows use ${city()} time in December. Red line: now (15:30). ${ov?'Striped green: shared office hours.':''} Tokyo is ${o.tz} hour${o.tz>1?'s':''} ahead.</p>`}
+function agentIcon(kind){
+ const eye='<circle cx="15" cy="15" r="13" fill="#FDE8E6"/><path d="M5 15c3-5 7-7 10-7s7 2 10 7c-3 5-7 7-10 7s-7-2-10-7z" fill="#fff" stroke="#B42318" stroke-width="2"/><circle cx="15" cy="15" r="3.5" fill="#B42318"/>';
+ const mag='<circle cx="15" cy="15" r="13" fill="#FFF3DD"/><circle cx="13" cy="13" r="6" fill="none" stroke="#B45309" stroke-width="2.5"/><path d="M17.5 17.5l6 6" stroke="#B45309" stroke-width="2.5"/>';
+ const tgt='<circle cx="15" cy="15" r="13" fill="#E3F4F0"/><circle cx="15" cy="15" r="8" fill="none" stroke="#0F766E" stroke-width="2.5"/><circle cx="15" cy="15" r="3" fill="#0F766E"/>';
+ const per='<circle cx="15" cy="15" r="13" fill="#EEF2FB"/><circle cx="15" cy="11" r="4.5" fill="#526582"/><path d="M7 24c1.5-5 5-7 8-7s6.5 2 8 7" fill="#526582"/>';
+ return `<svg viewBox="0 0 30 30" aria-hidden="true">${kind==='eye'?eye:kind==='mag'?mag:kind==='tgt'?tgt:per}</svg>`}
+function agents(o){
+ let h='<div class="agents" aria-label="Six fictional support agents">';
+ for(let i=0;i<6;i++){const k=o==='live'?'eye':o==='sample'?(i<2?'mag':'per'):o==='outcome'?'tgt':'per';const lab=o==='live'?'Watched':o==='sample'?(i<2?'Sampled':'Working'):o==='outcome'?'Results':'Agent '+(i+1);h+=`<div class="agent">${agentIcon(k)}${lab}</div>`}
+ return h+'</div>'}
+const BON=[{c:'you',sal:40000,bon:2000,pct:5,con:5},{c:'London',sal:50000,bon:2500,pct:5,con:5},{c:'Seoul',sal:40000,bon:2400,pct:6,con:5,flag:true},{c:'Tokyo',sal:50000,bon:3000,pct:6,con:6}];
+function bonusInv(){
+ const D=dr('r4'),n=D.n||0,nm=d=>d.c==='you'?city():d.c;
+ const F=['<b>Fact 1: salaries differ.</b> Each bonus is a percentage of salary, so the chart now shows % of salary, not pounds.','<b>Fact 2: contracts differ.</b> Tokyo contracts set a 6% bonus; the other offices’ contracts set 5%.','<b>Fact 3: a missing reason.</b> Seoul paid 6% against a 5% contract, and nobody wrote down why.'];
+ let h='';
+ if(n===0)h=`<h3>Bonuses for the same rating (85/100), in £</h3>`+BON.map(d=>`<div class="hrow"><span>${nm(d)}</span><div class="tr"><i class="grow" style="left:0;width:${d.bon/3200*100}%;background:${d.c==='you'?'#B45309':'#8FA3C7'}"></i></div><span class="v">£${d.bon.toLocaleString('en-GB')}</span></div>`).join('')+`<div class="ticks"><span>£0</span><span>£800</span><span>£1,600</span><span>£2,400</span><span>£3,200</span></div><p class="hint">Fictional NovaLoop amounts, shown in £ equivalent.</p>`;
+ else h=`<h3>Bonus as a % of salary</h3>`+BON.map(d=>{const over=n>=2&&d.pct>d.con;return `<div class="hrow"><span>${nm(d)}</span><div class="tr"><i class="grow" style="left:0;width:${d.pct/8*100}%;background:${over?'#D14343':d.c==='you'?'#B45309':'#8FA3C7'}"></i>${n>=2?`<span class="mark" style="left:calc(${d.con/8*100}% - 1px)" title="contract rate"></span>`:''}</div><span class="v">${d.pct}%</span></div>`+(n>=3&&d.flag?`<div class="flag">⚑ No written reason</div>`:'')}).join('')+`<div class="ticks"><span>0%</span><span>2%</span><span>4%</span><span>6%</span><span>8%</span></div><p class="hint">${n>=2?'Black line: the rate in each contract. Red bar: paid above the contract. ':''}Fictional NovaLoop data.</p>`;
+ h+='<div class="box w">'+F.slice(0,n).map(t=>`<p style="margin-bottom:8px">${t}</p>`).join('');
+ if(!D.cq)h+=`<p class="hint" style="margin:0">Answer the question above first, then reveal the facts.</p>`;
+ else if(n<3)h+=`<button class="btn sec full" data-act="r4fact">Reveal fact ${n+1} of 3</button>`;
+ else h+=`<p class="res" style="margin:0">So: most of the difference is explained by salaries and contracts. Seoul’s extra 1% is not. An unexplained exception isn’t proof of discrimination, but it needs a reason.</p>`;
+ return h+'</div>'}
+function trustBars(){const rows=[{c:O().c,v:O().trust,me:1},{c:'Japan',v:JAPAN.trust}];
+ return `<h3>Trust in others: % who say “most people can be trusted”</h3>`+rows.map(d=>`<div class="hrow"><span>${d.c}</span><div class="tr"><i class="grow" style="left:0;width:${d.v}%;background:${d.me?'#2457D6':'#A9B8D6'}"></i></div><span class="v">${d.v.toFixed(1)}%</span></div>`).join('')+`<div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><p class="hint">Question: “Generally speaking, would you say that most people can be trusted?” Latest survey wave ending 2022. Source: Integrated Values Surveys (2024), processed by Our World in Data,${src('https://ourworldindata.org/grapher/self-reported-trust-attitudes','ourworldindata.org')}. This is trust in people in general, not trust between Tokyo and your office.</p>`}
+function lawBars(){const X=v=>(v-60)/40*100;const rows=[{c:O().c,...O(),me:1},{...JAPAN}];
+ return `<h3>Rule of law: World Bank score (0–100)</h3>`+rows.map(d=>`<div class="hrow"><span>${d.c}</span><div class="tr" style="background:#F1F4FA"><span class="rng" style="left:${X(d.lo)}%;width:${X(d.hi)-X(d.lo)}%"></span><i style="left:calc(${X(d.rl)}% - 7px);width:14px;height:14px;top:4px;border-radius:50%;background:${d.me?'#0F766E':'#8FB8B0'}"></i></div><span class="v">${d.rl.toFixed(1)}</span></div>`).join('')+`<div class="ticks"><span>60</span><span>70</span><span>80</span><span>90</span><span>100</span></div><p class="hint">Dots: scores. Lines: 90% range of uncertainty. The axis starts at 60 so the ranges are visible. Data year 2025. Source: World Bank (2025) Worldwide Governance Indicators, Rule of Law,${src('https://www.worldbank.org/en/publication/worldwide-governance-indicators','worldbank.org')}.</p>`}
+function network(st){
+ const W=340,H=230,N=[{k:'Tokyo HQ',x:170,y:44,r:26,c:'#14233E'},{k:'New York',x:52,y:126,r:24,c:'#8FA3C7'},{k:'Seoul',x:288,y:126,r:24,c:'#8FA3C7'},{k:city(),x:228,y:192,r:12,c:'#B45309'},{k:'London',x:112,y:192,r:12,c:'#2457D6'}];
+ let g='';N.slice(1).forEach(n=>{g+=`<line x1="170" y1="44" x2="${n.x}" y2="${n.y}" stroke="#DCE3EF" stroke-width="3"/>`});
+ if(st==='joint')g+=`<line x1="112" y1="192" x2="228" y2="192" stroke="#0F766E" stroke-width="4" stroke-dasharray="8 6"/><line x1="170" y1="44" x2="228" y2="192" stroke="#0F766E" stroke-width="5"/>`;
+ if(st==='solo')g+=`<line x1="170" y1="44" x2="228" y2="192" stroke="#0F766E" stroke-width="5"/>`;
+ if(st==='back')g+=`<line x1="112" y1="192" x2="228" y2="192" stroke="#0F766E" stroke-width="4" stroke-dasharray="8 6"/><line x1="170" y1="44" x2="112" y2="192" stroke="#0F766E" stroke-width="5"/>`;
+ N.forEach(n=>{g+=`<circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${n.c}"/><text x="${n.x}" y="${n.y+n.r+18}" text-anchor="middle" font-size="14" font-weight="600" fill="#14233E">${n.k}</text>`});
+ return `<div class="fig"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="NovaLoop office network. Seoul and New York large, ${city()} and London small (illustrative).">${g}</svg></div><p class="hint">Circle size shows each office’s relative importance in NovaLoop (illustrative, fictional).</p>`}
+function dealGrid(before){return '<div class="deal">'+Object.keys(DL).map(k=>{const s=S.deal[k],ch=before&&before[k]!==s;return `<div class="${s}${ch?' chg':''}"><b>${DL[k]}</b><em>${ch?STT[before[k]]+' → ':''}${STT[s]}</em></div>`}).join('')+'</div>'}
+
+/* ---------- rounds ---------- */
+const R={
+r1:{ev:'E1',img:()=>'r1',alt:()=>'Alex in the London office, worried, looking at falling sales on his laptop',cap:()=>'Alex in London: QuickTab hit London too.',
+ msgs:()=>[['S',hit()?'QuickTab, the rival ordering app, launched here on Monday. Restaurants are switching to it: our orders have dropped by a third.':'Orders are steady. QuickTab, the rival ordering app, launched in Paris and Singapore, not here.'],['HS','You know your restaurants. I’m responsible for the shared platform and global margins. What authority do you need?']],
+ problem:()=>'Choose your <b>mandate</b>: the set of decisions your office may make without asking Tokyo. There are three packages. Each one says who approves promotions, changes to NovaLoop’s commission (the fee on each order), and quick fixes when a restaurant’s system breaks.',
+ inv:()=>orderChart()+pkgTable(dr('r1').choice),
+ cq:{q:'In a study of the 2008–09 recession, which firms did better in the hardest-hit sectors?',o:[['c','More centralised firms'],['d','More decentralised firms'],['n','No difference was found']],ok:()=>'d',fb:'Firms that had already given local managers more decision power did better where the crisis hit hardest.'},
+ opts:()=>[{id:'A',s:'Tokyo-led',t:'<b>Tokyo-led:</b> Tokyo approves promotions, commission changes, routine fixes and failovers.'},{id:'B',s:'Broad local',t:'<b>Broad local:</b> you approve promotions, any commission change, routine fixes and failovers under the runbook.'},{id:'C',s:'Bounded local',t:'<b>Bounded local:</b> you approve promotions, commission cuts up to 5%, routine fixes and failovers. Bigger commission changes go to Tokyo.'}],
+ outcome:c=>{const h=hit();let d={},an={},ncAll=null;
+  if(h){if(c==='A'){d={P:-1,A:-1}}else{d={P:1,A:1}};an={P:'r',A:'r'}}
+  else ncAll='No change: the study found the advantage in hard-hit sectors. It found no clear advantage in calmer ones, but that doesn’t prove the packages are equal.';
+  const msg={A:'Tokyo keeps oversight; every market move waits in Tokyo’s queue.'+(h?' QuickTab moves weekly.':''),B:'Fast and local. Haruka asks how margins and the brand will be protected: pricing calls are now yours alone.',C:'A clear mandate with an escalation route. The limits will take work to keep up to date.'}[c];
+  return{d,an,ncAll,pkg:c,msg,label:'Mandate: '+c+' · '+PKG[c]}},
+ meanwhile:c=>'Alex took <b>C · Bounded local</b>. '+{A:'“Full Tokyo? I’d go mad waiting.”',B:'“You went further than me. Brave.”',C:'“Same as you. Great minds.”'}[c],
+ hands:['Berlin and Stockholm (steady markets): did your package change anything? Paris and Singapore (QuickTab launched): did yours? Why the difference?','Which decisions need local information, and which affect every office?','When might your answer reverse?'],
+ next:'15:30. A Bun & Run trial restaurant’s screens go dark.'},
+
+r2:{ev:'E2',img:()=>'r2',alt:()=>'Alex at his laptop glancing at a wall clock while the desk phone rings',cap:()=>'Alex in London: the clock matters.',
+ msgs:()=>[['M','Our trial restaurant’s ordering screens are down. Tonight’s dinner service is at risk.'],['S','I can switch it to the backup server in ten minutes. But we need the right approval.']],
+ mem:'At my burger place I just restarted the till. Here, one wrong switch can hit every restaurant on that server: that’s why there are rules.',
+ problem:()=>`Sam’s fix is to switch this one restaurant to a backup server. That is called an <b>emergency failover</b>. Your Round 1 package says who may approve it. Tokyo also has an <b>on-call duty manager</b>: a manager who can be phoned about emergencies at any hour, day or night.<br><span class="hint">Your package: ${pkgName()}.</span>`,
+ city:()=>(eur()?'It’s 15:30 here and 23:30 in Tokyo. We share <b>0</b> office hours.':'It’s 15:30 here and 16:30 in Tokyo. We share <b>7</b> office hours.')+(S.office==='paris'?`<br><br>French employers must agree with staff how they can switch off from work messages outside working hours (the right to disconnect, Code du travail L2242-17).${src('https://www.service-public.fr/particuliers/actualites/A14652','Source')}. This is context for planning, not a ban on agreed early shifts.`:''),
+ inv:()=>clockBars(),
+ cq:{q:'How many office hours do your office and Tokyo share on a normal working day?',o:[['0','0'],['3','3'],['7','7']],ok:()=>eur()?'0':'7',fb:()=>eur()?'None: Tokyo’s working day ends at 01:00 your time.':'Seven: Tokyo’s working day runs from 08:00 to 16:00 your time.'},
+ opts:()=>[{id:'1',s:'Normal approval',t:'<b>Normal approval:</b> message Tokyo’s platform team and wait for the reply.'},{id:'2',s:'Emergency escalation',t:'<b>Emergency escalation:</b> call Tokyo’s on-call duty manager now.'},{id:'3',s:'Failover under runbook',t:'<b>Failover under your runbook:</b> switch the restaurant to the backup now and log it for Tokyo.',dis:canFail()?null:'Your package doesn’t include failover. Try escalation.'}],
+ outcome:c=>{const e=eur();let d={},an={},msg,deal={},ncAll=null,from=null;
+  if(c==='1'){if(e){d={P:-1,A:-1};an={P:'s',A:'s'};deal.svc='R';msg='Approval arrives in Tokyo’s morning. Sam switches the restaurant over before lunch, but the restaurant has lost its dinner service.'}else{deal.svc='S';ncAll='No change: central approval costs little when you share a working day.';msg='Tokyo replies in 20 minutes and the restaurant is back on for dinner.'}}
+  if(c==='2'){deal.svc='S';S.flags.escalated=true;msg=e?'The duty manager checks it is safe and approves within the hour. Back on for dinner. Haruka: “It worked, but we can’t wake Tokyo for every outage. Let’s agree a runbook.”':'It works, though Tokyo was at work anyway. Back on for dinner. Haruka: “Next time just message us.”';ncAll='No indicator change: the escalation worked, but somebody in Tokyo carried the cost.'}
+  if(c==='3'){d={A:1};an={A:'s'};deal.svc='S';from='From Round 1: your package allows failover';msg='Sam switches the restaurant to the backup in 15 minutes and logs it for Tokyo. Back on for dinner.'}
+  return{d,an,deal,msg,ncAll,from}},
+ marta:()=>S.deal.svc==='S'?'Your trial restaurant is back online. Before signing, I need to know who will support the rollout.':'We lost a dinner service. I need to see how you’ll stop that happening again.',
+ meanwhile:()=>'Alex had package C, so London fixed its own outage with a failover in 15 minutes.',
+ hands:['Same rule, different clock: Singapore offices, what happened to you? Europe?','Who carries the cost of the time gap: your team, Tokyo’s on-call manager, or the restaurant?','What written procedure would cut the delay without risking the shared platform?'],
+ next:'Refund errors have appeared. Tokyo wants tighter control.'},
+
+r3:{ev:'E3',img:()=>'r3',alt:()=>'Alex at his desk glancing up uncomfortably at a large surveillance camera',cap:()=>'Alex in London: LiveView is coming to every office.',
+ msgs:()=>[['HS','Refund errors have appeared across offices. I need reliable controls. Tokyo is offering <b>LiveView</b>: real-time monitoring of every agent’s screen and calls.'],['S','My team found a faster way to sort routine complaints. Please don’t turn every change into an approval request.']],
+ mem:'Bun & Run had a camera over every till. People just learned where the blind spots were.',
+ problem:()=>'Make <b>two</b> decisions for your support team: (1) who decides how the team works, and (2) how quality is checked.',
+ city:()=>S.office==='berlin'?`In Germany, the works council must agree before an employer introduces a technical system able to monitor staff behaviour or performance (Works Constitution Act, section 87(1) no. 6).${src('https://www.gesetze-im-internet.de/englisch_betrvg/','Source')}. Your office has a <b>works council</b>: a group elected by employees to represent them.`:'Every country has its own rules on workplace monitoring. Germany’s is this round’s example.',
+ inv:()=>{const D=dr('r3');const g=(act,val,lab)=>`<button class="opt" data-act="${act}" data-v="${val}" aria-pressed="${(act==='r3m'?D.m:D.o)===val}"><span class="k">${act==='r3m'?(val==='hq'?'T':'Y'):{live:'L',sample:'S',outcome:'O'}[val]}</span><span>${lab}</span></button>`;
+  return `<div class="grp" id="g3m"><b>1 · Who decides how the team works?</b>${g('r3m','hq','<b>Tokyo:</b> any change to how the team works needs Tokyo’s approval.')}${g('r3m','local','<b>Your office:</b> the team can change how it works.')}</div>
+  <div class="grp" id="g3o"><b>2 · How is quality checked?</b>${g('r3o','live','<b>LiveView:</b> every agent’s screen and calls watched in real time.')}${g('r3o','sample','<b>Weekly sample:</b> a few calls reviewed each week.')}${g('r3o','outcome','<b>Weekly outcome review:</b> targets and results checked each week.')}</div>
+  <div id="ag">${agents(D.o)}</div><p class="hint">Whatever you choose, large refunds keep their approval limits and their <b>audit trail</b> (a record of who approved what). Controlling money doesn’t require watching every screen.</p>`},
+ cq:{q:'On average, does electronic monitoring of employees improve their performance?',o:[['y','Yes, usually'],['n','No general gain in performance, and more stress'],['o','Only for office jobs']],ok:()=>'n',fb:'Across 94 samples, electronic monitoring showed no general performance gain and was linked to more stress.'},
+ opts:()=>[],
+ valid:()=>{const D=dr('r3');return(!D.m||!D.o)?'Make both decisions first.':null},
+ outcome:()=>{const D=dr('r3'),m=D.m,o=D.o,ber=S.office==='berlin';let d={},an={},nc={},parts=[];
+  if(m==='hq'){d.A=-1;an.A='s';parts.push('Every change to how the team works now waits for Tokyo’s approval.')}
+  if(o==='live'){if(ber){S.flags.wc='pending';parts.push('LiveView is <b>not live yet</b>: the works council asks what data is collected, who sees it and why.')}else{d.E=-1;an.E='r';nc.P='No gain: monitoring showed no general performance gain (Research note 3).';parts.push('Tokyo sees every screen. Sam’s team feels watched.')}}
+  if(o==='sample')parts.push('A light-touch weekly sample. Sampling can miss rare problems.'+(ber?' (Recording calls may also need the works council’s agreement: check.)':''));
+  if(o==='outcome'){if(m==='local'){d.P=1;d.E=1;an.P='r';an.E='r';parts.push('Sam’s team keeps its faster complaint method, and Tokyo sees weekly results.')}else parts.push('Tokyo sees weekly results, but the team can’t change how it works.')}
+  const OL={live:'LiveView',sample:'weekly sample',outcome:'outcome review'};
+  const lab=(m==='hq'?'Tokyo':'Your office')+' decides methods · '+OL[o];
+  return{d,an,nc,msg:parts.join(' '),label:lab,short:lab,extra:m==='hq'?'Centralisation: Tokyo holds the right to decide how the team works.':'Decentralised methods: your office decides how the team works.'}},
+ meanwhile:()=>'Alex: London decides its methods, plus weekly samples. A quiet week.',
+ hands:['Is watching people the same thing as centralising decisions?','Berlin offices: why couldn’t you just switch LiveView on?','When would an audit be more useful than continuous monitoring?'],
+ next:'Bonus day. Sam got less than a colleague in Seoul with the same rating.'},
+
+r4:{ev:'E4',img:()=>'r4',alt:()=>'Alex holding two bonus envelopes, expected and actual, looking puzzled',cap:()=>'Alex in London: the same question landed there too.',
+ msgs:()=>[['S','Same performance rating as my colleague in our Seoul office (South Korea): 85/100. Her bonus was £2,400. Mine was £2,000.'],['S','I don’t need the same amount. I just want to know <b>why</b>.']],
+ problem:()=>'Tokyo asks every country manager to recommend <b>how bonuses should be decided</b> across NovaLoop.',
+ city:()=>O().eu?`An EU law (Pay Transparency Directive 2023/970) will require employers to make the criteria used to set pay easy for staff to find.${src('https://eur-lex.europa.eu/eli/dir/2023/970/oj','Source')}. It is about equal pay between women and men, and Germany, France and Sweden had not yet put it into national law by November 2026. It doesn’t make this case unfair on its own.`:null,
+ cq:{q:'Do unequal bonus amounts prove NovaLoop’s bonus system is unfair?',o:[['y','Yes: the same rating should mean the same money'],['n','No: the amounts look fine'],['t','Can’t tell yet: I need to know how each bonus was decided']],ok:()=>'t',fb:'Unequal isn’t automatically unfair. Fair pay needs clear rules, applied consistently, with reasons people can see.'},
+ inv:()=>bonusInv(),
+ opts:()=>[{id:'A',s:'Global formula',t:'<b>One global formula</b> for everyone, approved in Tokyo.'},{id:'B',s:'Written principles + review',t:'<b>Written principles:</b> shared rules, local adjustments documented with a reason, and a review committee that explains decisions.'},{id:'C',s:'Manager discretion',t:'<b>Manager discretion:</b> each manager decides; HQ checks now and then.'}],
+ valid:()=>((dr('r4').n||0)<3)?'Reveal all three facts before you decide.':null,
+ outcome:c=>{let d={},an={},msg;
+  if(c==='A'){d={A:-1};an={A:'s'};S.flags.reward='uniform';msg='Every office uses the same formula. But contracts differ by country, so each change needs local legal checks.'}
+  if(c==='B'){d={T:1,E:1};an={T:'r',E:'r'};S.flags.reward='accountable';msg='Managers can still adjust for local pay, but every adjustment is written down, reviewed and explained. Sam gets an answer.'}
+  if(c==='C'){d={E:-1};an={E:'r'};S.flags.reward='discretion';msg='Managers keep their flexibility. Sam still has no explanation.'+(O().eu?' Once pay-transparency rules apply, discretion without written criteria will be hard to explain.':'')}
+  return{d,an,msg:msg+' Seoul’s 1% is sent for review.',extra:{A:'Type of control: formalised and centralised.',B:'Type of control: formalised but decentralised.',C:'Type of control: decentralised, with little formalisation.'}[c]}},
+ meanwhile:()=>'Alex chose B. “Bureaucratic? A bit. But nobody’s shouting.”',
+ hands:['Can a company decentralise pay decisions and formalise them at the same time?','Would a fair process make you accept an outcome you don’t like?'],breakAfter:true},
+
+r5:{ev:'E5',img:()=>'r5',alt:()=>'Alex welcoming a group of new staff, holding name badges',cap:()=>'Alex in London: new starters on Monday too.',
+ msgs:()=>{const m=[['HS','Twenty new colleagues start Monday. They need to understand NovaLoop.'],['S','They also need to be ready for Bun & Run’s rollout.']];const rw={accountable:'At least I can explain the new bonus rules now.',uniform:'I’ll explain the global bonus formula.',discretion:'They’ll ask how bonuses work. I still don’t have a clear answer.'}[S.flags.reward];if(rw)m.push(['me',rw]);return m},
+ problem:()=>'Day one has <b>two slots</b>, morning and afternoon. Fill both. Whatever you leave out waits for another day.',
+ inv:()=>{const p=dr('r5').p||[];const E=[['S','Skills: how NovaLoop’s tools work'],['V','Values: what NovaLoop stands for'],['I','Your best self: each person’s own strengths'],['X','Cross-office buddy: a named contact in the Seoul office']];const L=Object.fromEntries(E);
+  return `<div class="slots"><div class="slot ${p[0]?'f':''}"><small>Morning</small>${p[0]?L[p[0]]:'Empty'}</div><div class="slot ${p[1]?'f':''}"><small>Afternoon</small>${p[1]?L[p[1]]:'Empty'}</div></div><div id="r5chips">`+E.map(([k,t])=>`<button class="chip" data-act="r5" data-v="${k}" aria-pressed="${p.includes(k)}">${t}</button>`).join('')+`</div><p class="hint">${p.length===2?'Not today: '+E.filter(([k])=>!p.includes(k)).map(([,t])=>t.split(':')[0]).join(', ')+'.':p.length+' of 2 chosen. Tap again to remove.'}</p>`},
+ cq:{q:'In a field experiment with new call-centre staff, which induction kept more of them after six months?',o:[['p','Pride in the company'],['s','Each person’s own strengths'],['n','No difference']],ok:()=>'s',fb:'Newcomers whose induction focused on their own strengths stayed longer and had more satisfied customers.'},
+ opts:()=>[],
+ valid:()=>((dr('r5').p||[]).length!==2)?'Fill both slots first.':null,
+ outcome:()=>{const p=dr('r5').p||[];let d={},an={},deal={},parts=[];
+  S.flags.induction=p.slice();S.flags.buddy=p.includes('X');
+  if(p.includes('S')){deal.train='S';parts.push('New staff can use the tools.')}else{deal.train='R';parts.push('New staff can’t use the tools yet: they need training before the rollout.')}
+  if(p.includes('I')){d.E=1;an.E='r'}
+  if(p.includes('V')&&p.includes('X')){d.T=1;an.T='r'}
+  if(p.includes('X'))parts.push('You now know <b>Jisoo</b> in the Seoul office.');
+  if(!p.includes('V'))parts.push('New staff don’t yet know what NovaLoop stands for.');
+  const L={S:'skills',V:'values',I:'best self',X:'Seoul buddy'};
+  return{d,an,deal,msg:parts.join(' '),label:'Day one: '+p.map(k=>L[k]).join(' + '),short:p.map(k=>L[k]).join(' + '),extra:'Think: how would you cover the two activities you left out after day one?'}},
+ marta:()=>'Good to hear about your new team. '+(S.deal.train==='S'?'I’ll want to meet whoever supports our restaurants.':'Untrained staff can’t support our rollout. When does training happen?'),
+ meanwhile:()=>'Alex chose skills + values. “They know the app and the mission. Nobody knows anyone outside London yet.”',
+ hands:['Can people bring their own identity and still share global values?','How would you keep shared values alive across offices after day one?'],
+ next:'Marta wants a better price, and she wants an answer today.'},
+
+r6:{ev:'E6',img:()=>'r6',alt:()=>'Alex thinking, holding a price tag, with thought bubbles: decide myself or ask the team',cap:()=>'Alex in London: Marta asked him too.',
+ msgs:()=>[['M','Cut your commission on our restaurants by 10% and we’ll move 20 more restaurants to NovaLoop.'],['S','Can we approve this, and can we afford it?']],
+ mem:'I used to sit on Marta’s side of the table. Bun & Run always asks for 10% first.',
+ problem:()=>'Marta wants NovaLoop to take a smaller fee from each order. A 10% cut is a <b>relative</b> cut: NovaLoop’s 15% commission on each order becomes 13.5% (not 5%). Who may approve it depends on your <b>Round 1 package</b>. Emergency authority from Round 2 doesn’t cover prices.',
+ inv:()=>{const D=dr('r6'),seen=D.seen||[],tab=D.tab;const C=[['rights','Your decision rights'],['margin','Margin check'],['trust','National trust'],['law','Rule of law']];
+  let h=`<h3>Evidence</h3><div class="tabs" role="tablist">`+C.map(([k,t])=>`<button class="chip ${tab===k?'on':''}" role="tab" data-act="r6tab" data-v="${k}" aria-selected="${tab===k}">${seen.includes(k)&&tab!==k?'✓ ':''}${t}</button>`).join('')+`</div><div class="box w" style="min-height:110px">`;
+  if(!tab)h+=`<p class="hint" style="margin:0">Tap a tab above to see the evidence here.</p>`;
+  if(tab==='rights'){const pr=priceRight();h+=`<h3>Your decision rights</h3><p>Package: <b>${pkgName()}</b>.</p><p>${pr==='local'?'Your office may approve any commission change.':pr==='bounded'?'Your office may approve commission cuts up to 5%. A 10% cut must go to Tokyo.':'Tokyo approves all commission changes.'}</p><p class="hint">Emergency authority for failovers does not cover prices.</p>`}
+  if(tab==='margin')h+=`<h3>Margin check (fictional)</h3><p>The <b>margin</b> is what NovaLoop keeps from each order after its costs. More orders, but less earned per order: 15% becomes 13.5% on Bun & Run’s orders.</p><p><b>Finance view:</b> viable for six months if the 20 restaurants stay; review after that.</p>`;
+  if(tab==='trust')h+=trustBars();
+  if(tab==='law')h+=lawBars();
+  h+=`</div>`;if(tab==='trust'||tab==='law')h+=`<p class="hint">National averages describe millions of people. They don’t measure trust between Tokyo and your office.</p>`;
+  h+=`<p class="hint">${seen.includes('rights')&&seen.length>=2?'Evidence checked.':'Open “Your decision rights” and at least one other tab.'}</p>`;return h},
+ cqAfter:true,cqReady:()=>{const s=dr('r6').seen||[];return s.includes('rights')&&s.length>=2},
+ cq:{q:'Which evidence tells you whether your office is allowed to approve this cut?',o:[['trust','National trust'],['law','Rule of law'],['margin','Margin check'],['rights','Written decision rights']],ok:()=>'rights',fb:'Only your written decision rights say what you may do. Country averages describe millions of people, not one office. Reading an office’s behaviour from national averages is the ecological fallacy.'},
+ opts:()=>[{id:'A',s:'Agree now',t:'<b>Agree now:</b> accept the 10% cut today.'},{id:'B',s:'Ask Tokyo',t:'<b>Ask Tokyo:</b> request approval, sending the margin check.'},{id:'C',s:'Pilot proposal',t:'<b>Propose a pilot:</b> 10% for 20 restaurants for 8 weeks, with success measures. A pilot still needs whoever holds pricing authority.'}],
+ valid:()=>{const s=dr('r6').seen||[];if(!(s.includes('rights')&&s.length>=2))return 'Check the evidence first.';return null},
+ outcome:c=>{const pr=priceRight();let deal={},msg,nc={},from='From Round 1: your package sets pricing rights';
+  if(c==='A'){if(pr==='local'){deal.price='S';nc.P='No change yet: more orders, but a thinner margin on each one.';msg='Approved. Marta moves 20 restaurants over. Haruka: “I’d have liked to hear before, not after.”'}else{deal.price='R';msg=`<b>Blocked.</b> NovaLoop’s system rejects the change: ${pr==='bounded'?'10% is over your 5% limit':'Tokyo approves all commission changes'}. Haruka asks why you tried.`}}
+  if(c==='B'){deal.price='P';msg='Tokyo reviews your margin check. Nothing changes until Tokyo decides.'}
+  if(c==='C'){if(pr==='local'){deal.price='S';msg='You approve the 8-week pilot. Marta moves 20 restaurants over on pilot terms. Results will take weeks.'}else{deal.price='P';msg='Your pilot proposal waits for Tokyo’s approval.'}}
+  S.flags.pricing=deal.price;
+  return{d:{},an:{},nc,deal,msg,from,extra:'Your country’s data changed nothing here. Your decision rights did.'}},
+ meanwhile:()=>'Alex proposed a pilot. Marta: “Fine, but faster next time.”',
+ hands:['Stockholm (63%) and Paris (26%): did your results differ? Why not?','What is the unit of analysis in each piece of evidence?','What would justify giving an office more authority?'],
+ next:'Tokyo can fund ONE Group Order pilot. Seoul and New York have strong claims.'},
+
+r7:{ev:'E7',img:()=>'r7',alt:()=>'Alex presenting a turnaround plan on a screen to colleagues',cap:()=>'Alex in London: getting ready to pitch.',
+ msgs:()=>{const m=[['HS','We can fund one <b>Group Order pilot</b>: a small trial of the new feature in one city before it launches everywhere. Our big offices in Seoul and New York have strong claims.'],['A','London could pitch with you. But if we win, who leads?']];if(S.flags.buddy)m.push(['J','Seoul’s pitching too, but I’m happy to share what we learned last year.']);return m},
+ problem:()=>'Persuade Tokyo to run the pilot in your city. Pick <b>two</b> pieces of evidence from your own earlier decisions, then choose how to pitch (make your case).',
+ inv:()=>{const D=dr('r7'),p=D.p||[];let h=network(null)+`<h3>Your evidence (pick 2)</h3><div id="r7chips">`+evItems().map(it=>`<button class="chip" data-act="r7" data-v="${it.k}" aria-pressed="${p.includes(it.k)}" ${it.na?'disabled':''} style="width:100%"><span><b>${it.t}</b><br><span class="hint">${it.s}</span></span></button>`).join('')+`</div><p class="hint" id="r7count">${p.length} of ${need7()} chosen.${need7()<2?' (You joined late, so fewer rounds count as evidence.)':''}</p>`;
+  const risk=atRisk();if(risk.length)h+=`<h3>Optional fix-it plan</h3>`+risk.map(k=>`<button class="chip" data-act="r7fix" data-v="${k}" aria-pressed="${D.fix===k}">Add a fix-it plan for: ${DL[k]}</button>`).join('');
+  return h},
+ cq:{q:'Can a small subsidiary win HQ’s attention?',o:[['n','No: size decides'],['y','Yes: initiative and profile-building (“voice”) can earn attention, depending on context']],ok:()=>'y',fb:'Size (“weight”) matters, but a subsidiary’s own initiative (“voice”) can also win HQ’s attention.'},
+ opts:()=>[{id:'A',s:'Pitched alone',t:'<b>Pitch alone.</b>'},{id:'B',s:'Joint pitch, you lead',t:'<b>Pitch jointly with London:</b> your office leads.'},{id:'L',s:'Joint pitch, London leads',t:'<b>Pitch jointly with London:</b> London leads.'},{id:'C',s:'Backed London',t:'<b>Back London’s pitch</b> in exchange for access to its results.'}],
+ valid:()=>{const n=need7();return((dr('r7').p||[]).length!==n)?(n===2?'Choose exactly two pieces of evidence first.':n===1?'Choose your one available piece of evidence first.':null):null},
+ outcome:c=>{const D=dr('r7'),p=D.p||[];const rel=p.some(k=>['market','incident','team','price'].includes(k));let deal={},msg,att,net=null;
+  if(c==='C'){deal.feat='P';att='none';net='back';msg='London wins the pilot with your support. You get its results, and Group Order reaches your city later.'}
+  else if(!rel){deal.feat='R';att='revise';msg='Tokyo asks you to revise: bring market or delivery evidence (market brief, incident record, trained team or approved price).'}
+  else if(c==='A'){deal.feat='R';att='hearing';net='solo';msg='Tokyo gives you a hearing, but Seoul wins the pilot. Attention isn’t a budget.'}
+  else if(c==='B'){deal.feat='S';att='pilot';net='joint';msg='Joint pilot, led by your office. Alex: “Fine, but London gets the results first.”'}
+  else{deal.feat='P';att='pilot';net='joint';msg='Joint pilot, led by London. Group Order reaches London first, then your city.'}
+  if(D.fix&&S.deal[D.fix]==='R'){deal[D.fix]='P';msg+=` Tokyo notes your fix-it plan for ${DL[D.fix].toLowerCase()}.`}
+  S.flags.attention=att;
+  const L={market:'market brief',incident:'incident record',monitoring:'monitoring policy',bonus:'bonus review',team:'team plan',price:'pricing status'};
+  return{d:{},an:{},deal,msg,net,label:{A:'Pitched alone',B:'Joint pitch, you lead',L:'Joint pitch, London leads',C:'Backed London'}[c]+(p.length?' (evidence: '+p.map(k=>L[k]).join(', ')+')':''),ncAll:'No indicator changes: HQ attention is recorded on its own. Attention isn’t trust, power or budget.',extra:'HQ attention: '+{none:'London’s pitch, not yours',revise:'asked to revise',hearing:'hearing',pilot:'hearing + pilot'}[att]+'.'}},
+ marta:()=>{const sh=Object.keys(DL).filter(k=>k!=='feat'&&S.deal[k]==='S').map(k=>DL[k].toLowerCase()),wait=Object.keys(DL).filter(k=>k!=='feat'&&S.deal[k]!=='S').map(k=>DL[k].toLowerCase());return (sh.length?'I can see '+andList(sh)+'. ':'')+(wait.length?'I’m still waiting on '+andList(wait)+'.':'Everything I asked for is in place.')},
+ meanwhile:c=>({A:'Alex pitched alone too. Seoul won.',B:'You and Alex pitched together, with you in the lead.',L:'You and Alex pitched together, with London in the lead.',C:'Alex led London’s pitch with your backing.'}[c]),
+ hands:['When is a joint pitch in your office’s interest?','What’s the difference between visibility and decision authority?'],
+ next:'On the big screen: how TikTok split control in the US, decision by decision. Then the CEO asks you to do the same for NovaLoop.'}
+};
+function need7(){return Math.min(2,evItems().filter(x=>!x.na).length)}
+function atRisk(){return ['svc','train','price'].filter(k=>S.deal[k]==='R')}
+function evItems(){const f=S.flags,out=[],H=k=>S.hist.find(x=>x.st===k&&!x.skip);
+ out.push({k:'market',t:'Market brief (Round 1)',s:H('r1')?(hit()?'QuickTab hit '+city()+'; ':'Steady market; ')+'package '+pkgName()+'.':'Not played.',na:!H('r1')});
+ out.push({k:'incident',t:'Incident record (Round 2)',s:H('r2')?(S.deal.svc==='R'?'Dinner service lost.':'Restored the same evening.'):'Not played.',na:!H('r2')});
+ out.push({k:'monitoring',t:'Monitoring policy (Round 3)',s:H('r3')?H('r3').short+'.':'Not played.',na:!H('r3')});
+ out.push({k:'bonus',t:'Bonus review (Round 4)',s:H('r4')?({uniform:'One global formula',accountable:'Written principles and reviews',discretion:'Manager discretion'}[f.reward])+'.':'Not played.',na:!H('r4')});
+ out.push({k:'team',t:'Team plan (Round 5)',s:H('r5')?(f.induction.includes('S')?'Staff trained':'Training still needed')+'; '+H('r5').short+'.':'Not played.',na:!H('r5')});
+ out.push({k:'price',t:'Pricing status (Round 6)',s:H('r6')?STT[f.pricing]+' price offer.':'Not played.',na:!H('r6')});
+ return out}
+
+/* ---------- CEO challenge ---------- */
+const CEOA=['Promotions and pricing','Platform and security','People and rewards'];
+const MECH=[['emerg','Written emergency procedures','formalisation'],['reward','Documented reward criteria','formalisation'],['values','A shared-values programme','normative integration'],['xch','Cross-office exchanges','normative integration']];
+const whyL=()=>[`${city()}’s market is ${hit()?'under pressure':'steady'}`,'London’s market is under pressure','the shared platform must stay consistent','local customer knowledge matters','local law requires it'];
+const RISK=['offices drifting apart','slow decisions','unfair treatment between offices','platform failures'];
+const WHYS=()=>[`${city()}’s ${hit()?'market pressure':'steady market'}`,'London’s market pressure','one shared platform','local customer knowledge','local law'];
+const RISKS=['drifting apart','slow decisions','unfair treatment','platform failures'];
+const IFFS=['the market calms','there’s a security incident','trust falls'];
+const IFF=['the market calms down','a security incident happens','trust between Tokyo and our office falls'];
+
+/* ---------- rendering helpers ---------- */
+function header(){
+ const st=S.cur;
+ const off=S.office?`<span class="pill">${city()} office</span>`:'';
+ const cc=S.office?`<span class="pill gold">★ ${concepts().length}/8</span>`:'';
+ let prog='',dl='';if(S.office){prog='<div class="prog" aria-label="Progress">'+ORDER.map(k=>`<span class="${S.played[k]?'done':S.skipped[k]?'skip':(S.cur===k||(S.cur==='gate'&&S.next===k))?'cur':''}">${SHORT[k]}</span>`).join('')+'</div>';
+  dl='<div class="dl" aria-label="Bun and Run deal status"><b>Bun & Run:</b>'+Object.keys(DLS).map(k=>`<span class="st-${S.deal[k]}">${DLS[k]}: ${STT[S.deal[k]]}</span>`).join('')+'</div>'}
+ $('hdr').innerHTML=`<div class="in"><span class="brand">NovaLoop</span><span class="meta">${off}${cc}</span></div>${prog}${dl}`}
+function dash(){
+ if(!S.ind)return '';
+ return `<details class="dash" ${S.ui.dash?'open':''} id="dashEl"><summary><span>Your organisation</span><span class="hint">${IND.map(k=>LV[k][S.ind[k]]).join(' · ')}</span></summary><div class="g">`+IND.map(k=>`<div class="ind" style="border-left:4px solid ${COL[k]}">${NAME[k]}<b>${LV[k][S.ind[k]]}</b><span class="bar">${[0,1,2].map(i=>`<i style="${i<=S.ind[k]?'background:'+COL[k]:''}"></i>`).join('')}</span></div>`).join('')+`</div><p class="hint" style="padding:0 14px 12px">Simulated states in a fictional company, not measured performance. The Bun & Run deal is tracked separately, in the header.</p></details>`}
+function evNote(id,summary){const e=EV[id];return `<details class="why"><summary>${summary||'Why? Research note '+nn(id)}</summary><div class="ev"><p class="sim">Research note ${nn(id)}</p><h3>${e.t}</h3><dl><dt>What was studied</dt><dd>${e.studied}</dd><dt>What it found</dt><dd>${e.found}</dd><dt>What it cannot show</dt><dd>${e.limit}</dd><dt>What it means for NovaLoop</dt><dd>${e.link}</dd></dl>${e.refs.map(r=>`<p class="ref">${r[0]} <a href="${r[1]}" target="_blank" rel="noopener">${r[1]}</a></p>`).join('')}</div></details>`}
+function codeForm(target,label){return `<form class="code" id="codeForm" data-target="${target}"><label class="sr" for="codeIn">Round code</label><input id="codeIn" autocomplete="off" autocapitalize="characters" placeholder="Type the code" aria-label="${label}"><button class="btn" type="submit">Open</button></form><p class="warn" id="codeMsg" role="alert"></p>`}
+function gateBox(target){
+ if(S.free)return `<div class="row"><button class="btn full" data-act="free-go" data-v="${target}">Open ${TITLE[target]}</button></div>`;
+ return `<p><b>Wait for the code to access ${NUM[target]}.</b></p>`+codeForm(target,'Code for '+TITLE[target])+`<p class="hint">Joined late? Type the code on screen now to jump straight in.</p>`}
+function skipBox(){const sk=S.ui.skipTo;if(!sk)return '';const miss=ORDER.slice(ORDER.indexOf(S.next),ORDER.indexOf(sk)).map(k=>SHORT[k]).join(', ');return `<div class="confirm"><p><b>Jump to ${TITLE[sk]}?</b> You will skip ${miss}. Skipped rounds keep your starting position and are marked “not played”.</p><div class="row"><button class="btn" data-act="skip-yes" data-v="${sk}">Yes, jump in</button><button class="btn sec" data-act="skip-no">Cancel</button></div></div>`}
+function tagFor(an,ev){return an==='r'?`<span class="tag r">📚 Research-informed · note ${nn(ev)}</span>`:`<span class="tag s">🧩 Follows from the story facts</span>`}
+
+/* ---------- views ---------- */
+function vWelcome(){return `<div class="card"><img class="hero" style="aspect-ratio:4/3" src="img/intro.jpg" alt="Alex smiling, holding up his new NovaLoop staff badge in one hand and his old fast-food cap in the other"><h1 style="margin-top:14px">NovaLoop: Who Really Runs the Company?</h1><p class="hint" style="font-size:16px;margin-top:-4px"><i>Four markets. Seven decisions. One headquarters in Tokyo.</i></p>
+<p><b>NovaLoop</b> is a fictional tech company. Restaurants use its app to take online orders, and NovaLoop earns a small fee, called a <b>commission</b>, on every order. NovaLoop started in Tokyo, so its <b>headquarters (HQ) is in Tokyo, Japan</b>. Every NovaLoop office around the world reports to Tokyo HQ.</p>
+<p>Congratulations: you’re the new <b>Country Manager</b> of one NovaLoop office, the person who runs NovaLoop in that country.</p>
+<p>Your friend <b>Alex</b> used to manage a restaurant for <b>Bun & Run</b>, a fast-food burger chain. He has just become Country Manager of NovaLoop <b>London</b>.</p>
+<p><b>Your mission:</b> Bun & Run is choosing one ordering app for all its restaurants in your country. Win the deal without harming the rest of NovaLoop.</p>
+<div class="marta">${thread([['M','To sign, I need three things: <b>reliable service</b>, an <b>approved price</b> and a <b>trained support team</b>. <b>Group Order</b>, NovaLoop’s new feature that lets a group of customers order together, would be a bonus.']])+`<p class="hint" style="margin:0">The bar at the top of the screen tracks the deal: <b>Pending</b> = not decided yet; <b>Shown</b> = you have proved it; <b>At risk</b> = Marta has spotted a problem.</p>`}</div>
+<div class="box"><b>How to play</b><ol style="margin:8px 0 0;padding-left:20px"><li>Each topic is first explained on the lecture slides. You will then be given a <b>code</b> to unlock the next round: type it into this page.</li><li>In each round you <b>read the briefing</b>, <b>investigate and decide</b>, then <b>see the consequences</b>.</li><li>Four signs track how your office is doing: business performance, trust with Tokyo HQ, how quickly you can make decisions, and how your staff feel.</li><li>When you see <b>Let’s discuss</b>, talk it through with the class.</li></ol></div>
+<p class="hint" style="margin-top:12px">Nothing is graded. Your choices stay on this phone (in this browser) and are not sent anywhere. ${storeOK?'':'<b>Saving is switched off in this browser, so refreshing the page will lose your progress.</b>'}</p>
+<div class="row"><button class="btn full" data-act="start">Start: choose your office</button></div></div>`}
+function vOffice(){return `<div class="card"><h2>Choose your office</h2><p>NovaLoop’s headquarters is in <b>Tokyo, Japan</b>, and every office reports to Tokyo HQ. NovaLoop has just opened four new offices. Pick the one you will run.</p><p>Every office gets the same story, but real differences between countries (time zones, laws and national data) change some situations. Compare with classmates in other offices.</p>
+<div class="offs">${Object.keys(OFF).map(k=>{const o=OFF[k];return `<button class="opt" data-act="office" data-v="${k}" aria-pressed="${S.office===k}"><span><b style="font-size:18px">${o.n}</b>, ${o.c}<br>${o.hit?'<b>New rival:</b> QuickTab has just launched here':'<b>Steady market:</b> no new rival'}<br><span class="hint">Time difference: Tokyo is ${o.tz} hour${o.tz>1?'s':''} ahead of ${o.n}</span></span></button>`}).join('')}</div>
+<div class="box"><b>What is QuickTab?</b> A rival restaurant-ordering app, just like NovaLoop. It has just launched in Paris and Singapore, so restaurants there are being tempted to switch to it, and NovaLoop’s orders are falling. In Berlin and Stockholm, nothing has changed.<br><span class="hint">QuickTab is fictional. Where it launched is part of the story, not a fact about these countries.</span></div><p class="hint" style="margin-top:12px">You can change office until you finish Round 1.</p><div id="offGo">${S.office?`<div class="row"><button class="btn full" data-act="to-gate">Continue</button></div>`:''}</div></div>`}
+function vGate(){const t=S.next;return `<div class="card"><span class="role">Next: ${TITLE[t]}</span>${t==='r1'&&!S.played.r1?thread([['A','Welcome aboard! First rule of NovaLoop: always ask who decides. 😅']]):''}${gateBox(t)}${t==='r1'&&!S.played.r1?`<p style="margin-top:12px"><button class="btn sec" data-act="change-office">Change office</button></p>`:''}${skipBox()}</div>`+dash()}
+function vBreak(){return `<div class="card"><span class="role">Break</span><h2>Break time</h2><p>Rounds 1 to 4 are done, and you have collected ${concepts().length} concepts so far. Round 5 opens after the break.</p><p class="teaser">Next up: twenty new colleagues start on Monday, and day one only has two slots.</p></div><div class="card">${gateBox('r5')}${skipBox()}</div>`+dash()}
+function optsHTML(st){const D=dr(st);return R[st].opts().map(o=>`<button class="opt" data-act="pick" data-v="${o.id}" aria-pressed="${D.choice===o.id}" ${o.dis?'disabled':''}><span class="k">${o.id}</span><span>${o.t}${o.dis?`<span class="why">${o.dis}</span>`:''}</span></button>`).join('')}
+function cqHTML(st){const rd=R[st],D=dr(st);if(rd.cqReady&&!rd.cqReady())return `<div class="cq"><span class="lab">Quick question</span><p class="hint" style="margin:4px 0 0">Appears once you have checked the evidence.</p></div>`;
+ return `<div class="cq"><span class="lab">Quick question · answer before you decide</span><p style="font-weight:700;margin:4px 0 6px">${rd.cq.q}</p>`+rd.cq.o.map(([k,t])=>`<button class="chip" data-act="cq" data-v="${k}" aria-pressed="${D.cq===k}">${t}</button>`).join('')+`<p class="hint" style="margin:8px 0 0">${D.cq?'Answer saved. You’ll see if you were right after you decide.':'Guessing first, even wrongly, helps you remember.'}</p></div>`}
+function actHTML(st){
+ const rd=R[st],D=dr(st),op=rd.opts();
+ const why=(!D.cq&&(!rd.cqReady||rd.cqReady()))?'Answer the quick question first.':(rd.valid&&rd.valid());const ok=(!op.length||D.choice)&&!why&&D.cq;
+ if(D.confirm&&ok)return `<div class="confirm"><p><b>Lock in your decision?</b> You cannot change it afterwards.</p><div class="row"><button class="btn" data-act="commit" data-v="${st}">Yes, lock it in</button><button class="btn sec" data-act="unconfirm">Go back</button></div></div>`;
+ return `<div class="row"><button class="btn full" data-act="confirm" ${ok?'':'disabled'}>Lock in my decision</button></div>${why?`<p class="hint">${why}</p>`:(!D.choice&&op.length?'<p class="hint">Choose one option above.</p>':'')}`}
+function vRound(st){
+ const rd=R[st],D=dr(st),step=S.step;
+ const label={0:'Step 1 of 4: Briefing',1:'Step 2 of 4: Investigate & decide',2:'Step 3 of 4: Consequences',3:'Step 4 of 4: Let’s discuss'}[step];
+ let h=`<div class="card"><img class="hero" src="img/${rd.img()}.jpg" alt="${rd.alt()}"><p class="cap">${rd.cap()}</p><p class="steps">${TITLE[st]} · ${label}</p>`;
+ if(step===0){const cy=rd.city&&rd.city();h+=`<span class="role">You: Country Manager, ${city()}</span>${thread(rd.msgs())}${rd.mem?memory(rd.mem):''}<p class="ask" style="margin-top:14px">Your problem</p><p>${rd.problem()}</p>${cy?`<p class="cond"><b class="h">What ${city()} changes</b>${cy}</p>`:''}<div class="row"><button class="btn full" data-act="step" data-v="1">Next: investigate and decide</button></div></div>`+dash();return h}
+ if(step===1){
+  h+=`<p>${rd.problem()}</p>`;
+  if(!rd.cqAfter)h+=`<div id="cqb">${cqHTML(st)}</div>`;
+  h+=`<div class="box" id="inv">${rd.inv()}</div>`;
+  if(rd.cqAfter)h+=`<div id="cqb">${cqHTML(st)}</div>`;
+  if(rd.opts().length)h+=`<h3 style="margin-top:16px">What will you do?</h3><div id="opts">${optsHTML(st)}</div>`;
+  h+=`<div id="act">${actHTML(st)}</div><div class="row"><button class="btn sec" data-act="step" data-v="0">Back to the briefing</button></div></div>`+dash();return h}
+ const H=S.hist.find(x=>x.st===st);
+ if(step===2){h+=resultBlock(H,st)+`<div class="row"><button class="btn full" data-act="step" data-v="3">Next: let’s discuss</button></div></div>`;return h}
+ h+=`</div><div class="hands"><h3>Let’s discuss</h3><ul>${rd.hands.map(q=>`<li>${q}</li>`).join('')}</ul></div><div class="card">`;
+ if(rd.breakAfter)h+=`<div class="row" style="margin-top:0"><button class="btn full" data-act="to-break">Continue to the break screen</button></div>`;
+ else h+=`<p class="teaser">Next up: ${rd.next}</p>${gateBox(S.next)}${skipBox()}`;
+ return h+`</div>`+dash()}
+function reaction(H){let net=0;IND.forEach(k=>net+=H.after[k]-H.before[k]);const dl=Object.keys(H.dealAfter).reduce((a,k)=>a+(H.dealAfter[k]==='S'&&H.dealBefore[k]!=='S'?1:H.dealAfter[k]==='R'&&H.dealBefore[k]!=='R'?-1:0),0);net+=dl;return net>0?['happy','Alex is delighted']:net<0?['sheepish','Alex looks worried']:['neutral','Alex is thinking it over']}
+function impactBars(before,after,H){
+ let h='',i=0;
+ IND.forEach(k=>{const b=before[k],a=after[k],dv=H?(H.d[k]||0):a-b,moved=a!==b;const edge=H&&dv&&!moved;
+  const segs=[0,1,2].map(s=>{let c='';if(s<=a)c='f';if(s>a&&s<=b)c='lost';if(s<=a&&s>b)c+=' new';if(s===b&&moved)c+=' prev';return `<i class="${c}"></i>`}).join('');
+  const arrow=moved?(a>b?'<span class="up">▲</span>':'<span class="dn">▼</span>'):'';
+  let note='';if(H){if(moved||edge)note=tagFor(H.an[k],H.ev)+(edge?' <span class="hint">(already at its limit)</span>':'');else if(H.nc&&H.nc[k])note=`<div class="why2">${H.nc[k]}</div>`}
+  h+=`<div class="ib ${moved||edge||(H&&H.nc&&H.nc[k])?'':'nc'}" style="--i:${i++};--c:${COL[k]}"><div class="lab"><span style="color:${COL[k]}">${NAME[k]}</span><span>${moved?LV[k][b]+' → '+LV[k][a]+' '+arrow:edge?LV[k][a]+' (no room to move)':'No change · '+LV[k][a]}</span></div><div class="seg" aria-hidden="true">${segs}</div>${note}</div>`});
+ return h}
+function resultBlock(H,st){
+ if(!H)return '';
+ const rd=R[st],[img,cap]=reaction(H);
+ const ok=H.cq===rd.cq.ok();const fb=typeof rd.cq.fb==='function'?rd.cq.fb():rd.cq.fb;
+ const q=`<div class="okq ${ok?'y':'n'}"><span class="tick" aria-hidden="true">${ok?'✓':'✗'}</span><div><b>${ok?'Right!':'Not quite.'}</b> ${fb}</div></div>`;
+ const anyStory=IND.some(k=>(H.d[k]||0)&&H.an[k]==='s');
+ const dealCh=Object.keys(DL).some(k=>H.dealBefore[k]!==H.dealAfter[k]);
+ let h=`<p class="sim">Quick question</p>${q}<p class="sim">Simulated outcome</p><div class="react"><img src="img/${img}.jpg" alt="${cap}"><div><p style="margin:0 0 6px"><b>You chose:</b> ${H.label}</p>${H.from?`<span class="from">${H.from}</span>`:''}</div></div><p class="msg">${H.msg}</p>${H.net?network(H.net):''}`;
+ h+=`<div class="box w"><h3>How your organisation changed</h3>${impactBars(H.before,H.after,H)}${H.ncAll?`<p class="hint" style="margin:8px 0 0">${H.ncAll}</p>`:''}${anyStory&&H.firstStory?`<p class="hint" style="margin:8px 0 0">🧩 “Follows from the story facts” means simple cause and effect from facts on screen, e.g. a restaurant that is down all evening loses its dinner orders.</p>`:''}</div>`;
+ if(H.extra)h+=`<p class="hint">${H.extra}</p>`;
+ if(st==='r6')h+=q2HTML();
+ h+=`<div class="box w"><h3>Bun & Run deal</h3>${dealCh?'':'<p class="hint" style="margin:0 0 6px">No change to the deal this round.</p>'}${dealGrid(H.dealBefore)}</div>`;
+ if(rd.marta)h+=`<div class="marta">${thread([['M',H.marta]])}</div>`;
+ h+=`<div class="meanwhile"><b>Meanwhile in London…</b><br>${rd.meanwhile(H.choice)}</div>`;
+ h+=`<div class="concept"><span class="medal" aria-hidden="true">★</span><div><span class="sim">Concept unlocked (${concepts().length}/8)</span><br><b>${CONC[st][0]}</b>: ${CONC[st][1]}</div></div>${evNote(H.ev)}`;
+ return h}
+function q2HTML(){const D=dr('r6');const C=[['trust','Your country’s trust score'],['law','Your country’s rule-of-law score'],['track','Your office’s own track record (Rounds 2–4)'],['demand','Local demand data']];
+ return `<div class="cq" id="q2"><span class="lab">Question 2 · your judgement, no right answer</span><p style="font-weight:700;margin:4px 0 6px">Should Tokyo give your office more pricing authority in future? Pick the evidence that best supports your answer.</p>`+C.map(([k,t])=>`<button class="chip" data-act="q2" data-v="${k}" aria-pressed="${D.q2===k}">${t}</button>`).join('')+(D.q2?thread([['HS',(D.q2==='trust'||D.q2==='law'?'That describes your country, not your office. ':'Good: that’s about your office. ')+'What shows that <b>your office</b>, rather than your country, is ready for more authority?']]):'')+`</div>`}
+
+function vCEO(){
+ const D=dr('ceo');D.m=D.m||{};D.r=D.r||{};D.k=D.k||[];const done=S.ceo&&S.ceo.final;
+ let h=`<div class="card"><img class="hero" src="img/neutral.jpg" alt="Alex in the NovaLoop office"><p class="cap">Alex in London is doing this too.</p><p class="steps">${TITLE.ceo}</p><span class="role">Work with your neighbour</span>`;
+ if(done){h+=`<div class="concept"><span class="medal" aria-hidden="true">★</span><div><span class="sim">Concept unlocked (${concepts().length}/8)</span><br><b>${CONC.ceo[0]}</b>: ${CONC.ceo[1]}</div></div><p class="sim" style="margin-top:14px">Your recommendation${S.ceo.revised?' (revised once)':''}</p><p class="msg">${ceoSentence(S.ceo)}</p>${evNote('E8','What does the research say? Research note 8')}<div class="row"><button class="btn full" data-act="to-final">See Marta’s decision and my report</button></div></div>`;return h}
+ if(S.ceo&&!S.ceo.final){const qs=ceoQs(S.ceo);
+  h+=`<h3>Step 4 · Neighbour challenge</h3><p>Show your recommendation to your neighbour. They name <b>one weakness</b>. You may revise <b>once</b>; earlier rounds don’t change.</p><div class="readback"><span class="sim">Your recommendation</span><br>${ceoSentence(S.ceo)}</div>${qs.length?`<p style="margin-top:12px"><b>Your neighbour might ask:</b></p><ul>${qs.map(q=>`<li>${q}</li>`).join('')}</ul>`:''}<div class="row"><button class="btn" data-act="ceo-keep">Keep it</button>${S.ceo.revised?'':`<button class="btn sec" data-act="ceo-revise">Revise once</button>`}</div></div>`;return h}
+ h+=thread([['CEO','You’ve just seen TikTok split control in the US, decision by decision: a new US joint venture looks after user data, the algorithm and content moderation, while TikTok’s own US companies keep advertising and e-commerce.'],['CEO','Before Marta decides: how should decisions work between Tokyo, your office and London?']]);
+ h+=`<h3 style="margin-top:6px">Step 1 · Who decides?</h3><p class="hint">“Joint” means both Tokyo and the office must approve.</p><table class="mx"><thead><tr><th>Decision</th><th>${city()}</th><th>London</th></tr></thead><tbody>`+CEOA.map((a,i)=>`<tr><td>${a}</td>${['you','lon'].map(o=>`<td><select data-ceo="m" data-k="${o}${i}" aria-label="${a}, ${o==='you'?city():'London'}"><option value="">Choose…</option>${['hq','local','joint'].map(v=>`<option value="${v}" ${D.m[o+i]===v?'selected':''}>${{hq:'HQ',local:'Local',joint:'Joint'}[v]}</option>`).join('')}</select></td>`).join('')}</tr>`).join('')+`</tbody></table>`;
+ h+=`<h3 style="margin-top:16px">Step 2 · Supporting mechanisms</h3><p class="hint">Tick any that your design needs.</p><div id="mech">`+MECH.map(([k,t,ty])=>`<button class="chip" data-act="mech" data-v="${k}" aria-pressed="${D.k.includes(k)}"><span>${t} <span class="hint">(${ty})</span></span></button>`).join('')+`</div>`;
+ const sel=(key,opts,lab,full)=>`<select data-ceo="r" data-k="${key}" aria-label="${lab}"><option value="">…</option>${opts.map((w,i)=>`<option value="${i}" title="${full?full[i]:w}" ${D.r[key]===String(i)?'selected':''}>${w}</option>`).join('')}</select>`;
+ h+=`<h3 style="margin-top:16px">Step 3 · Your sentence</h3><p class="sent">I recommend ${sel('same',['the same','different'],'same or different')} arrangements for ${city()} and London, because of ${sel('why',WHYS(),'reason',whyL())}. The main risk is ${sel('risk',RISKS,'main risk',RISK)}. I’d change it if ${sel('iff',IFFS,'condition',IFF)}.</p><p class="hint">Short labels here; the full sentence appears below.</p>
+ <label class="hint" for="ceoNote">Optional note (stays on this phone):</label><textarea id="ceoNote" data-ceo="note" maxlength="200">${D.note?D.note.replace(/</g,'&lt;'):''}</textarea>
+ <div id="ceoRead">${readBack(D)}</div><div id="ceoAct">${ceoAct()}</div></div>`+dash();
+ return h}
+function readBack(D){return ceoFull(D)?`<div class="readback"><span class="sim">Your sentence</span><br>${ceoSentence(D)}</div>`:''}
+function ceoFull(D){return Object.keys(D.m).filter(k=>D.m[k]).length===6&&['same','why','risk','iff'].every(k=>D.r[k]!==undefined&&D.r[k]!=='')}
+function ceoAct(){const D=dr('ceo');const full=ceoFull(D);
+ return `<div class="row"><button class="btn full" data-act="ceo-submit" ${full?'':'disabled'}>${S.ui.rev?'Submit our revised design':'Show my neighbour'}</button></div>${full?'':'<p class="hint">Fill in all six cells and the four blanks in the sentence first.</p>'}`}
+function ceoQs(c){const m=c.m,q=[];const you=[0,1,2].map(i=>m['you'+i]),lon=[0,1,2].map(i=>m['lon'+i]);const k=c.k||[];
+ if(m.you1==='local'||m.lon1==='local')q.push('Platform and security set locally: how will offices keep one safe, shared platform?');
+ if([...you,...lon].every(v=>v==='hq'))q.push('Everything at HQ: how will HQ use local information?');
+ if([...you,...lon].every(v=>v==='local'))q.push('Everything local: how will the shared platform stay consistent?');
+ if(you.join()===lon.join()&&c.r.same==='1')q.push('Your sentence says “different”, but your grid is identical. Which is it?');
+ if(you.join()!==lon.join()&&c.r.same==='0')q.push('Your sentence says “the same”, but your grid differs. Which is it?');
+ if(!k.some(x=>x==='values'||x==='xch'))q.push('No shared-values mechanism: what holds the offices together?');
+ if(!k.some(x=>x==='emerg'||x==='reward'))q.push('No written procedures: how will people know the rules?');
+ return q}
+function ceoSentence(c){return `I recommend ${c.r.same==='0'?'the same':'different'} arrangements for ${city()} and London, because ${whyL()[+c.r.why]}. The main risk is ${RISK[+c.r.risk]}. I would change it if ${IFF[+c.r.iff]}.`}
+
+/* ---------- final report ---------- */
+function journey(k){
+ const pts=[{x:0,v:S.start[k]}];const rounds=['r1','r2','r3','r4','r5','r6','r7'];
+ rounds.forEach((r,i)=>{const H=S.hist.find(x=>x.st===r&&!x.skip);if(H)pts.push({x:i+1,v:H.after[k],r,c:H.short})});
+ const W=320,H=150,l=92,rr=10,t=12,b=26,X=i=>l+i*(W-l-rr)/7,Y=v=>t+(2-v)*(H-t-b)/2;
+ let g='';[0,1,2].forEach(v=>{g+=`<line x1="${l}" x2="${W-rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E3E8F2"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#526582">${LV[k][v]}</text>`});
+ ['S','1','2','3','4','5','6','7'].forEach((s,i)=>{g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#526582">${s}</text>`});
+ g+=`<polyline points="${pts.map(p=>X(p.x)+','+Y(p.v)).join(' ')}" fill="none" stroke="${COL[k]}" stroke-width="2.5"/>`+pts.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.v)}" r="4" fill="${COL[k]}"><title>${p.r?SHORT[p.r]+' ('+p.c+')':'Start'}: ${LV[k][p.v]}</title></circle>`).join('');
+ const txt=pts.map(p=>`${p.r?SHORT[p.r]:'Start'} ${LV[k][p.v]}`).join(', ');
+ return `<div><b style="color:${COL[k]}">${NAME[k]}</b><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${NAME[k]} journey: ${txt}">${g}</svg></div>`}
+function verdict(){
+ const d=S.deal,must=['svc','train','price'];const risk=must.filter(k=>d[k]==='R'),pend=must.filter(k=>d[k]==='P');
+ const REC={svc:'Agree a written failover runbook and show me a week without outages.',train:'Train your team before the rollout.',price:'Bring me terms approved by whoever holds pricing authority.'};
+ const PEN={svc:'you show me reliable service',train:'your support team is trained',price:'the price is approved'};
+ const go={S:'And we want Group Order in the first wave.',P:`We’ll take Group Order when it reaches ${city()}.`,R:'Group Order would have been nice, but it isn’t a deal-breaker.'}[d.feat];
+ if(risk.length)return['R','Not yet',`Not yet. Here’s what I need: ${risk.map(k=>REC[k]).join(' ')} ${{S:'Your Group Order pilot does look promising.',P:'Group Order can wait.',R:''}[d.feat]}`];
+ if(pend.length)return['P','Yes, once…',`Yes, once ${andList(pend.map(k=>PEN[k]))}. ${go}`];
+ return['S','We’re signing',`We’re signing with NovaLoop in ${city()}. ${go}`]}
+const ALEX={r1:'C',r2:'3',r4:'B',r6:'C'};
+function vFinal(){
+ const [vk,vt,vx]=verdict();const img=vk==='S'?'happy':vk==='P'?'neutral':'sheepish';
+ const same=Object.keys(ALEX).filter(k=>{const H=S.hist.find(x=>x.st===k&&!x.skip);return H&&H.choice===ALEX[k]}).length;
+ const f=S.flags,p=S.pkg;
+ const shared=[(f.induction||[]).includes('V')&&'values session',(f.induction||[]).includes('I')&&'“best self” induction',f.buddy&&'Seoul buddy',S.ceo&&S.ceo.k.includes('values')&&'shared-values programme (CEO)',S.ceo&&S.ceo.k.includes('xch')&&'cross-office exchanges (CEO)'].filter(Boolean);
+ const proc=[f.reward&&{uniform:'one global bonus formula',accountable:'written bonus principles with reviews',discretion:'few written bonus rules (manager discretion)'}[f.reward],S.ceo&&S.ceo.k.includes('emerg')&&'written emergency procedures (CEO)',S.ceo&&S.ceo.k.includes('reward')&&'documented reward criteria (CEO)'].filter(Boolean);
+ const r3=S.hist.find(x=>x.st==='r3'&&!x.skip);
+ const got=concepts();
+ return `<div class="report"><div class="top"><h2>Marta’s decision</h2><span class="hint" style="color:#C9D3E8">${city()} office · fictional company · simulated outcomes</span></div><img class="hero" style="border-radius:0;aspect-ratio:auto;height:150px;object-position:center 25%" src="img/${img}.jpg" alt="Alex, ${vk==='S'?'celebrating':vk==='P'?'looking thoughtful':'looking worried'}"><div class="body">
+ <div class="verdict ${vk}"><h3>${vt}</h3>${thread([['M',vx]])}</div>
+ ${dealGrid(null)}
+ <p class="hint" style="margin-top:10px">A lost deal isn’t a failed manager, and a won deal doesn’t prove good governance.</p>
+ ${S.ind.E===0?thread([['S','Can we talk? The team’s tired of not being heard.']]):''}
+ ${thread([['A',`You and I made the same call in ${same} of the ${Object.keys(ALEX).length} rounds where we faced the same choice. Different offices, different fits.`]])}
+ </div></div>
+ <div class="card"><h3>Your organisation: start → end</h3>${impactBars(S.start,S.ind,null)}<p class="hint">Simulated states in a fictional company, not measured performance.</p></div>
+ <div class="card"><h3>Your management journey</h3><p class="hint">One point per completed round, joined by straight lines. Tap a point to see your choice. S = start.</p><div class="journey">${IND.map(journey).join('')}</div></div>
+ <div class="card"><h3>Your governance profile</h3><p class="hint">This describes your choices. It is not a grade.</p>
+ <p><b>Decision rights (centralisation):</b> ${p?`package ${p} · ${PKG[p]}: pricing ${{A:'Tokyo',B:'your office',C:'your office up to 5%'}[p]}; failover ${p==='A'?'Tokyo':'your office under the runbook'}; shared platform Tokyo`:'Tokyo-led (Round 1 not played)'}${r3?'; how the team works: '+(r3.short.startsWith('Tokyo')?'Tokyo':'your office'):''}.</p>
+ <p><b>Written procedures (formalisation):</b> ${proc.length?proc.join(', '):'none recorded'}.</p>
+ <p><b>Shared values (normative integration):</b> ${shared.length?shared.join(', '):'none built yet'}.</p>
+ <p><b>HQ attention:</b> ${f.attention?{none:'you backed London’s pitch',revise:'asked to revise',hearing:'hearing',pilot:'hearing + pilot'}[f.attention]:'not played'}.</p>
+ <h3>My decisions</h3><div class="dots">${['r1','r2','r3','r4','r5','r6','r7'].map(k=>{const H=S.hist.find(x=>x.st===k);return `<span>${SHORT[k]}: ${H&&!H.skip?H.short:'not played'}</span>`}).join('')}</div>
+ ${S.ceo?`<h3>My CEO recommendation</h3>${S.ceo.first&&S.ceo.revised?`<p class="hint">Before revision: ${S.ceo.first}</p>`:''}<p class="msg">${ceoSentence(S.ceo)}</p>`:''}</div>
+ <div class="card"><h3>Concepts collected: ${got.length} of 8</h3><p class="hint">Your revision list for today’s lecture.</p><div class="cgrid">${ORDER.map(k=>`<div class="cg ${got.includes(k)?'':'no'}"><b>${got.includes(k)?'★ ':''}${CONC[k][0]}</b>${got.includes(k)?CONC[k][1]:'Not collected: '+SHORT[k]+' was not played.'}</div>`).join('')}</div></div>
+ <div class="card"><h3>Research notes</h3><p class="hint">Every research note from today, with links.</p>${S.lib.map(id=>evNote(id,'Research note '+nn(id)+': '+EV[id].t)).join('')||'<p>No notes yet.</p>'}</div>
+ <div class="card"><h3>Play again?</h3><p>Try another office or different choices. Codes are not needed for a replay. This report will be replaced.</p><div class="offs">${Object.keys(OFF).map(k=>`<button class="btn ${k===S.office?'':'sec'}" data-act="replay" data-v="${k}">Replay as ${OFF[k].n}</button>`).join('')}</div></div>`}
+
+/* ---------- main render ---------- */
+function render(anim){
+ header();
+ const st=S.cur;let h='';
+ if(st==='welcome')h=vWelcome();else if(st==='office')h=vOffice();else if(st==='gate')h=vGate();else if(st==='break')h=vBreak();else if(R[st])h=vRound(st);else if(st==='ceo')h=vCEO();else if(st==='final')h=vFinal();
+ h+=`<div class="foot">NovaLoop is a fictional company. Simulation by ${CFG.lecturer} · ${CFG.email}<br>${S.ui.clear?`<span>Clear all progress on this phone? <button data-act="clear-yes">Yes, clear</button> <button data-act="clear-no">Cancel</button></span>`:`<button data-act="clear">Clear my progress</button>`}</div>`;
+ const app=$('app');app.classList.toggle('anim',!!anim);app.innerHTML=h;
+}
+function show(){save();render(true);window.scrollTo(0,0)}
+function go(st){S.cur=st;S.step=0;S.ui.skipTo=null;show()}
+function nextAfter(st){const i=ORDER.indexOf(st);return ORDER[i+1]||'final'}
+function openStage(target){if(target==='final'){S.completed=true;go('final');return}S.next=target;go(target)}
+function skipTo(target){
+ const from=ORDER.indexOf(S.next),to=ORDER.indexOf(target);
+ for(let i=from;i<to;i++){const k=ORDER[i];if(!S.played[k]){S.skipped[k]=true;if(R[k])S.hist.push({st:k,skip:true,choice:null,short:'not played',label:'not played',before:{...S.ind},after:{...S.ind},d:{},an:{},msg:'',ev:R[k].ev,dealBefore:{...S.deal},dealAfter:{...S.deal}})}}
+ openStage(target)}
+function commit(st){
+ if(S.played[st])return;const rd=R[st],D=dr(st);
+ const c=D.choice;const opt=rd.opts().find(o=>o.id===c);
+ if(opt&&opt.dis)return;
+ const dealBefore={...S.deal};
+ const out=rd.outcome(c);
+ const label=out.label||(opt?opt.s:c),short=out.short||(opt?opt.s:c);
+ const before={...S.ind},after={...S.ind};IND.forEach(k=>{const dv=(out.d||{})[k]||0;if(dv)after[k]=mv(before[k],dv)});
+ if(out.pkg)S.pkg=out.pkg;Object.assign(S.deal,out.deal||{});S.ind=after;
+ const anyStory=IND.some(k=>((out.d||{})[k]||0)&&(out.an||{})[k]==='s');const firstStory=anyStory&&!S.flags.storySeen;if(anyStory)S.flags.storySeen=true;
+ S.hist.push({st,choice:c||null,short,label,before,after,d:out.d||{},an:out.an||{},nc:out.nc||{},ncAll:out.ncAll||null,msg:out.msg,extra:out.extra||'',from:out.from||null,ev:rd.ev,net:out.net||null,cq:D.cq,dealBefore,dealAfter:{...S.deal},firstStory,marta:null});
+ const H=S.hist[S.hist.length-1];if(rd.marta)H.marta=rd.marta();
+ if(!S.lib.includes(rd.ev))S.lib.push(rd.ev);
+ S.played[st]=true;S.next=rd.breakAfter?'r5':nextAfter(st);S.step=2;show()}
+/* in-place updates (no page redraw, so selections animate instead of flashing) */
+function refreshAct(st){const a=$('act');if(a)a.innerHTML=actHTML(st)}
+function refreshInv(st){const i=$('inv');if(i)i.innerHTML=R[st].inv();refreshAct(st)}
+function refreshCq(st){const q=$('cqb');if(q)q.innerHTML=cqHTML(st)}
+function setPressed(sel,fn){document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',fn(b)?'true':'false'))}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+ const a=b.dataset.act,v=b.dataset.v,st=S.cur;
+ if(a==='start'){go('office');return}
+ if(a==='office'){if(S.played.r1)return;setOffice(v);save();setPressed('[data-act=office]',x=>x.dataset.v===v);$('offGo').innerHTML=`<div class="row"><button class="btn full" data-act="to-gate">Continue</button></div>`;header();return}
+ if(a==='to-gate'){S.next=S.next||'r1';go('gate');return}
+ if(a==='change-office'){go('office');return}
+ if(a==='step'){S.step=+v;show();return}
+ if(a==='cq'){if(S.played[st])return;const D=dr(st);D.cq=v;D.confirm=false;save();refreshCq(st);if(st==='r4')refreshInv(st);else refreshAct(st);return}
+ if(a==='pick'){if(S.played[st])return;const D=dr(st);D.choice=v;D.confirm=false;save();setPressed('#opts .opt',x=>x.dataset.v===v);if(st==='r1')refreshInv(st);else refreshAct(st);return}
+ if(a==='confirm'){dr(st).confirm=true;save();refreshAct(st);return}
+ if(a==='unconfirm'){dr(st).confirm=false;save();refreshAct(st);return}
+ if(a==='commit'){commit(v);return}
+ if(a==='r3m'||a==='r3o'){if(S.played.r3)return;const D=dr('r3');if(a==='r3m')D.m=v;else D.o=v;D.confirm=false;save();setPressed('#g3m .opt',x=>x.dataset.v===D.m);setPressed('#g3o .opt',x=>x.dataset.v===D.o);$('ag').innerHTML=agents(D.o);refreshAct('r3');return}
+ if(a==='r4fact'){const D=dr('r4');D.n=Math.min(3,(D.n||0)+1);save();refreshInv('r4');return}
+ if(a==='r5'){if(S.played.r5)return;const D=dr('r5');D.p=D.p||[];if(D.p.includes(v))D.p=D.p.filter(x=>x!==v);else if(D.p.length<2)D.p.push(v);D.confirm=false;save();refreshInv('r5');return}
+ if(a==='r6tab'){const D=dr('r6');D.tab=v;D.seen=D.seen||[];if(!D.seen.includes(v))D.seen.push(v);save();refreshInv('r6');refreshCq('r6');return}
+ if(a==='q2'){const D=dr('r6');D.q2=v;save();const q=$('q2');if(q)q.outerHTML=q2HTML();return}
+ if(a==='r7'){if(S.played.r7)return;const D=dr('r7');D.p=D.p||[];if(D.p.includes(v))D.p=D.p.filter(x=>x!==v);else if(D.p.length<need7())D.p.push(v);D.confirm=false;save();setPressed('#r7chips .chip',x=>D.p.includes(x.dataset.v));$('r7count').textContent=D.p.length+' of '+need7()+' chosen.';refreshAct('r7');return}
+ if(a==='r7fix'){if(S.played.r7)return;const D=dr('r7');D.fix=D.fix===v?null:v;save();setPressed('[data-act=r7fix]',x=>x.dataset.v===D.fix);return}
+ if(a==='to-break'){go('break');return}
+ if(a==='mech'){if(S.ceo)return;const D=dr('ceo');D.k=D.k||[];D.k=D.k.includes(v)?D.k.filter(x=>x!==v):[...D.k,v];save();b.setAttribute('aria-pressed',D.k.includes(v)?'true':'false');return}
+ if(a==='ceo-submit'){const D=dr('ceo');if(!ceoFull(D))return;const rev=S.ui.rev;S.ceo={m:{...D.m},r:{...D.r},k:[...(D.k||[])],note:D.note||'',final:false,revised:!!rev,first:null};S.ceo.first=rev?rev.first:ceoSentence(S.ceo);if(rev){S.ceo.final=true;S.ui.rev=null;S.played.ceo=true;if(!S.lib.includes('E8'))S.lib.push('E8')}show();return}
+ if(a==='ceo-keep'){S.ceo.final=true;S.played.ceo=true;if(!S.lib.includes('E8'))S.lib.push('E8');show();return}
+ if(a==='ceo-revise'){const keep=S.ceo;const D=dr('ceo');D.m={...keep.m};D.r={...keep.r};D.k=[...keep.k];S.ui.rev={first:keep.first};S.ceo=null;show();return}
+ if(a==='to-final'){S.completed=true;go('final');return}
+ if(a==='skip-yes'){skipTo(v);return}
+ if(a==='skip-no'){S.ui.skipTo=null;save();render(false);return}
+ if(a==='free-go'){openStage(v);return}
+ if(a==='replay'){S=fresh();S.free=true;setOffice(v);S.next='r1';go('gate');return}
+ if(a==='clear'){S.ui.clear=true;render(false);return}
+ if(a==='clear-no'){S.ui.clear=false;render(false);return}
+ if(a==='clear-yes'){try{localStorage.removeItem(KEY)}catch(err){}S=fresh();show();return}
+});
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='codeForm')return;e.preventDefault();
+ const target=e.target.dataset.target,val=($('codeIn').value||'').trim().toUpperCase(),msg=$('codeMsg');
+ if(!val){msg.textContent='Type the code from the big screen.';return}
+ const hitc=ORDER.find(k=>CODES[k]===val);
+ if(!hitc){msg.textContent='That code does not match. Check the big screen and try again.';return}
+ if(S.played[hitc]){msg.textContent='You have already played that round.';return}
+ if(hitc===target){openStage(hitc);return}
+ if(ORDER.indexOf(hitc)>ORDER.indexOf(target)){S.ui.skipTo=hitc;save();render(false);return}
+ msg.textContent='That round has passed. Use the code for '+TITLE[target]+'.';
+});
+function ceoChange(t){const D=dr('ceo');D.m=D.m||{};D.r=D.r||{};
+ if(t.dataset.ceo==='m')D.m[t.dataset.k]=t.value;else if(t.dataset.ceo==='r')D.r[t.dataset.k]=t.value;else if(t.dataset.ceo==='note')D.note=t.value;save();
+ const rb=$('ceoRead');if(rb)rb.innerHTML=readBack(D);const ca=$('ceoAct');if(ca)ca.innerHTML=ceoAct()}
+document.addEventListener('change',e=>{const s=e.target.closest('[data-ceo]');if(!s||S.ceo)return;ceoChange(s)});
+document.addEventListener('input',e=>{const s=e.target.closest('textarea[data-ceo]');if(!s||S.ceo)return;const D=dr('ceo');D.note=s.value;save()});
+document.addEventListener('toggle',e=>{if(e.target.id==='dashEl'){S.ui.dash=e.target.open;save()}},true);
+render(true);
+}
+</script>
+</body>
+</html>
