@@ -1,6 +1,6 @@
 # NovaLoop: Who Really Runs the Company?
 
-A classroom simulation for MG5565 International Management (Brunel University London), Lecture 9:
+A classroom simulation for International Management:
 headquarters–subsidiary relationships.
 
 Students play the Country Manager of one NovaLoop office (Berlin, Paris, Stockholm or Singapore)
